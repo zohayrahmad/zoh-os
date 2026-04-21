@@ -1,0 +1,3394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Zoh OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-raised: #121212;
+    --bg-card: #161616;
+    --bg-hover: #1c1c1c;
+    --border: #252525;
+    --border-strong: #333;
+    --text: #f5f5f3;
+    --text-dim: #8a8a85;
+    --text-faint: #555550;
+    --accent: #d4ff3d;
+    --accent-dim: #a3c82e;
+    --accent-bg: rgba(212, 255, 61, 0.08);
+    --gold: #c9a961;
+    --gold-dim: rgba(201, 169, 97, 0.15);
+    --red: #ff5a4e;
+    --red-dim: rgba(255, 90, 78, 0.1);
+    --blue: #6db4f5;
+    --blue-dim: rgba(109, 180, 245, 0.1);
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter Tight', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212, 255, 61, 0.04), transparent),
+      var(--bg);
+    padding-bottom: 96px;
+  }
+
+  /* ============ NAV ============ */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-style: italic;
+  }
+  .brand span {
+    color: var(--accent);
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    margin-left: 6px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+  .topbar-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* ============ BOTTOM NAV ============ */
+  .navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    padding: 8px 0 calc(6px + env(safe-area-inset-bottom));
+    z-index: 100;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .navbar::-webkit-scrollbar { display: none; }
+  .navbar-inner {
+    display: flex;
+    gap: 2px;
+    padding: 0 8px;
+    min-width: 100%;
+    width: max-content;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 8px 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s;
+    border-radius: 8px;
+    flex: 0 0 auto;
+    min-width: 64px;
+  }
+  .nav-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .nav-btn.active {
+    color: var(--accent);
+  }
+  .nav-btn:not(.active):hover {
+    color: var(--text-dim);
+  }
+  .nav-hint {
+    position: fixed;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    right: 4px;
+    width: 20px;
+    height: 54px;
+    background: linear-gradient(90deg, transparent, rgba(10,10,10,0.92));
+    pointer-events: none;
+    z-index: 101;
+  }
+
+  /* ============ PAGE STRUCTURE ============ */
+  .page {
+    display: none;
+    padding: 24px 20px 20px;
+    max-width: 720px;
+    margin: 0 auto;
+    animation: fadeUp 0.35s ease;
+  }
+  .page.active {
+    display: block;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+  .page-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .page-title {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  .page-title .accent {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  /* ============ CARDS ============ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s;
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .card-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ============ HERO LEVEL (HOME) ============ */
+  .hero {
+    background:
+      radial-gradient(ellipse 100% 80% at 50% 0%, rgba(212, 255, 61, 0.08), transparent),
+      var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 24px 28px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero-level {
+    font-family: var(--serif);
+    font-size: 88px;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    position: relative;
+  }
+  .hero-level span {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .hero-tag {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  .hero-xp {
+    margin-top: 24px;
+    position: relative;
+  }
+  .hero-xp-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+  .bar {
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  /* ============ PILLAR CARDS ============ */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .pillar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    color: inherit;
+  }
+  .pillar-card:hover, .pillar-card:active {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+  .pillar-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pillar-icon svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--text);
+    fill: none;
+    stroke-width: 1.5;
+  }
+  .pillar-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .pillar-name {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pillar-level {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .pillar-tag {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .pillar-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .pillar-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .pillar-momentum {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mom-up { color: var(--accent); background: var(--accent-bg); }
+  .mom-flat { color: var(--text-dim); background: rgba(255,255,255,0.04); }
+  .mom-down { color: var(--red); background: var(--red-dim); }
+
+  /* ============ STATS ============ */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-unit {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-left: 2px;
+  }
+  .stat-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ============ BUTTONS ============ */
+  .btn {
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--accent-dim); }
+  .btn:active { transform: scale(0.97); }
+  .btn-block { width: 100%; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--bg-hover); border-color: var(--text-dim); }
+  .btn-sm { padding: 8px 12px; font-size: 12px; }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red-dim);
+  }
+  .btn-danger:hover { background: var(--red-dim); }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ============ FORMS ============ */
+  .input, .select, .textarea {
+    width: 100%;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    transition: border-color 0.15s;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .textarea { resize: vertical; min-height: 80px; font-family: var(--sans); }
+  .input-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .form-row {
+    margin-bottom: 12px;
+  }
+  .form-grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ============ CHIPS (muscle groups) ============ */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: capitalize;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ============ MUSCLE HEATMAP ============ */
+  .heatmap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .heat-cell {
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .heat-name {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .heat-count {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 400;
+  }
+  .heat-days {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ============ LOG LIST ============ */
+  .log-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-main { flex: 1; min-width: 0; }
+  .log-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .log-title {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .log-detail {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+  .log-xp {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .log-del {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 4px;
+    font-size: 14px;
+  }
+  .log-del:hover { color: var(--red); }
+
+  /* ============ PB LIST ============ */
+  .pb-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pb-item:last-child { border-bottom: none; }
+  .pb-name {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .pb-value {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* ============ MILESTONE PATH ============ */
+  .milestone-path {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 8px;
+  }
+  .milestone {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+    position: relative;
+    cursor: pointer;
+  }
+  .milestone-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-raised);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    transition: all 0.3s;
+    position: relative;
+    z-index: 2;
+  }
+  .milestone.done .milestone-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+  .milestone:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 38px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+    z-index: 1;
+  }
+  .milestone.done:not(:last-child)::before {
+    background: var(--accent);
+  }
+  .milestone-text {
+    flex: 1;
+  }
+  .milestone-label {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .milestone.done .milestone-label {
+    color: var(--accent);
+  }
+  .milestone-cat {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ============ SVG CHARTS ============ */
+  .chart-wrap {
+    margin-top: 12px;
+    position: relative;
+  }
+  .chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .chart-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .chart-area { fill: url(#chartgrad); opacity: 0.4; }
+  .chart-axis { stroke: var(--border); stroke-width: 1; }
+  .chart-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,4; opacity: 0.4; }
+  .chart-dot { fill: var(--accent); }
+  .chart-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--text-faint);
+    letter-spacing: 0.05em;
+  }
+
+  /* ============ INSTRUCTIONALS ============ */
+  .inst-section {
+    margin-bottom: 20px;
+  }
+  .inst-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .inst-item {
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .inst-item.done {
+    opacity: 0.6;
+  }
+  .inst-item.done .inst-name {
+    text-decoration: line-through;
+  }
+  .inst-check {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .inst-check.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .inst-check.checked::after {
+    content: '✓';
+    color: #0a0a0a;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .inst-name {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+
+  /* ============ WEEKLY SCORE ============ */
+  .week-score-big {
+    text-align: center;
+    padding: 28px 20px;
+  }
+  .week-score-n {
+    font-family: var(--serif);
+    font-size: 96px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .week-score-n.high { color: var(--accent); }
+  .week-score-n.mid { color: var(--gold); }
+  .week-score-n.low { color: var(--red); }
+  .week-score-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .dist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .dist-row:last-child { border-bottom: none; }
+  .dist-name {
+    flex: 0 0 80px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .dist-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .dist-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+  }
+  .dist-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    min-width: 42px;
+    text-align: right;
+  }
+
+  /* ============ AI REVIEW ============ */
+  .ai-review {
+    background:
+      linear-gradient(135deg, rgba(212, 255, 61, 0.04), transparent),
+      var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px;
+    position: relative;
+  }
+  .ai-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .ai-text {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .ai-text em {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .ai-loading {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+  .ai-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    margin-top: 14px;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ============ MILESTONE FEED ============ */
+  .feed-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-marker {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .feed-body { flex: 1; }
+  .feed-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .feed-title {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .feed-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* ============ TABS ============ */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 8px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  /* ============ EMPTY STATE ============ */
+  .empty {
+    text-align: center;
+    padding: 24px 20px;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--text-faint);
+    font-size: 14px;
+  }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: #0a0a0a;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ============ SECTION TITLE INSIDE PAGES ============ */
+  .section-h {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+  }
+  .section-h:first-child { margin-top: 8px; }
+
+  /* ============ RANGE CALIB ============ */
+  .calib-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+  .calib-row {
+    display: contents;
+  }
+  .calib-row > div:last-child {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  @media (min-width: 600px) {
+    .pillars { grid-template-columns: 1fr 1fr; }
+    .heatmap { grid-template-columns: repeat(6, 1fr); }
+  }
+
+  /* ============ RANK DISPLAY ============ */
+  .rank-block {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+  .rank-current {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .rank-name {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+  .rank-of {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .rank-ladder {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .rank-step {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .rank-step-level {
+    color: var(--text-faint);
+    flex: 0 0 70px;
+  }
+  .rank-step-name {
+    flex: 1;
+    text-align: right;
+    color: var(--text-dim);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+  }
+  .rank-step.current {
+    background: var(--accent-bg);
+    margin: 2px -10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .rank-step.current .rank-step-level { color: var(--accent); }
+  .rank-step.current .rank-step-name { color: var(--accent); font-weight: 500; }
+  .rank-step.passed .rank-step-level,
+  .rank-step.passed .rank-step-name { color: var(--text-faint); opacity: 0.6; }
+
+  /* ============ LEGACY (major achievements) ============ */
+  .legacy-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .legacy-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .legacy-item:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+  .legacy-item.done {
+    border-color: rgba(201, 169, 97, 0.4);
+    background: linear-gradient(135deg, rgba(201, 169, 97, 0.06), transparent), var(--bg-card);
+  }
+  .legacy-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-raised);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--text-faint);
+  }
+  .legacy-item.done .legacy-dot {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0a0a0a;
+  }
+  .legacy-body { flex: 1; min-width: 0; }
+  .legacy-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .legacy-item.done .legacy-title {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .legacy-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+  .legacy-del {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+  .legacy-del:hover { color: var(--red); }
+  .legacy-count {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 20px 0 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .legacy-count-n {
+    font-family: var(--serif);
+    font-size: 44px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .legacy-count-l {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="brand">Zoh<span>OS</span></div>
+    <div class="topbar-date" id="today-date"></div>
+  </div>
+</div>
+
+<!-- ============= HOME ============= -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-label">Overall level</div>
+    <div class="hero-level">LVL <span id="overall-level">1</span></div>
+    <div class="hero-tag" id="overall-tag">the architect</div>
+    <div class="hero-xp">
+      <div class="hero-xp-row">
+        <span id="overall-xp-current">0 XP</span>
+        <span id="overall-xp-next">→ 100 XP</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="overall-bar" style="width: 0%"></div></div>
+    </div>
+    <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);position:relative">
+      <div class="rank-current">Ascending toward</div>
+      <div class="rank-name" id="overall-rank-final" style="font-size:20px;color:var(--text)">Complete · the sovereign</div>
+      <div class="rank-of" id="overall-rank-progress">0% of the way</div>
+    </div>
+  </div>
+
+  <div class="section-h">Pillars</div>
+  <div class="pillars" id="pillars-grid"></div>
+
+  <div class="section-h">This week</div>
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">Weekly score</div>
+      <div class="stat-value" id="home-week-score">—</div>
+      <div class="stat-sub">Out of 100</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Activity</div>
+      <div class="stat-value" id="home-week-activity">0</div>
+      <div class="stat-sub">Logs this week</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============= GYM ============= -->
+<div class="page" id="page-gym">
+  <div class="page-header">
+    <div class="page-label">Fitness · Strength</div>
+    <div class="page-title"><span class="accent">Gym</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div>
+        <div class="card-sub">Level</div>
+        <div style="font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-0.02em;line-height:1">
+          <span id="gym-level">1</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="card-sub">Strength score</div>
+        <div style="font-family:var(--serif);font-size:32px;color:var(--accent);font-weight:400">
+          <span id="strength-score">0</span>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="gym-bar" style="width: 0%"></div></div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--text-faint);margin-top:6px;letter-spacing:0.08em" id="gym-xp-text">0 / 200 XP</div>
+
+    <div class="rank-block">
+      <div class="rank-current">Current rank</div>
+      <div class="rank-name" id="gym-rank-name">Untrained</div>
+      <div class="rank-of">On the path to <span id="gym-rank-final">Peak physique</span></div>
+    </div>
+    <div class="rank-ladder" id="gym-rank-ladder"></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">This week</div>
+      <div class="stat-value"><span id="gym-week-count">0</span><span class="stat-unit">/4</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Streak</div>
+      <div class="stat-value"><span id="gym-streak">0</span><span class="stat-unit">wks</span></div>
+    </div>
+  </div>
+
+  <div class="section-h">Log session</div>
+  <div class="card">
+    <div class="form-row">
+      <label class="input-label">Muscle groups hit</label>
+      <div class="chip-row" id="muscle-chips">
+        <div class="chip" data-m="chest">Chest</div>
+        <div class="chip" data-m="back">Back</div>
+        <div class="chip" data-m="legs">Legs</div>
+        <div class="chip" data-m="shoulders">Shoulders</div>
+        <div class="chip" data-m="arms">Arms</div>
+        <div class="chip" data-m="core">Core</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="input-label">Notes (optional)</label>
+      <textarea class="textarea" id="gym-notes" placeholder="How was it? What worked, what didn't..."></textarea>
+    </div>
+    <button class="btn btn-block" onclick="logGym()">Log session · +25 XP</button>
+  </div>
+
+  <div class="section-h">Muscle frequency · last 14 days</div>
+  <div class="card">
+    <div class="heatmap" id="muscle-heat"></div>
+  </div>
+
+  <div class="section-h">Key lifts · personal records</div>
+  <div class="card">
+    <div id="pb-list"></div>
+    <div style="margin-top:14px">
+      <div class="form-grid2">
+        <input class="input" id="pb-name" placeholder="Lift (e.g. Squat)">
+        <input class="input" id="pb-value" type="number" step="0.5" placeholder="kg">
+      </div>
+      <button class="btn btn-ghost btn-block btn-sm" style="margin-top:8px" onclick="logPB()">Record PB · +40 XP</button>
+    </div>
+  </div>
+
+  <div class="section-h">Recent sessions</div>
+  <div class="card">
+    <div id="gym-log"></div>
+  </div>
+</div>
+
+<!-- ============= BJJ ============= -->
+<div class="page" id="page-bjj">
+  <div class="page-header">
+    <div class="page-label">Fitness · Grappling</div>
+    <div class="page-title"><span class="accent">BJJ</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div>
+        <div class="card-sub">Level</div>
+        <div style="font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-0.02em;line-height:1">
+          <span id="bjj-level">1</span>
+        </div>
+        <div class="pillar-tag" id="bjj-belt" style="margin-top:4px">White belt, fresh</div>
+      </div>
+      <div style="text-align:right">
+        <div class="card-sub">Mat time</div>
+        <div style="font-family:var(--serif);font-size:32px;color:var(--accent);font-weight:400">
+          <span id="bjj-mat-hours">0</span><span style="font-size:14px;color:var(--text-dim);margin-left:3px">hrs</span>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="bjj-bar" style="width: 0%"></div></div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--text-faint);margin-top:6px;letter-spacing:0.08em" id="bjj-xp-text">0 / 200 XP</div>
+
+    <div class="rank-block">
+      <div class="rank-current">Current rank</div>
+      <div class="rank-name" id="bjj-rank-name">White belt, fresh</div>
+      <div class="rank-of">On the path to <span id="bjj-rank-final">Black belt</span></div>
+    </div>
+    <div class="rank-ladder" id="bjj-rank-ladder"></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">This week</div>
+      <div class="stat-value"><span id="bjj-week-count">0</span><span class="stat-unit">/2</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Sessions total</div>
+      <div class="stat-value"><span id="bjj-total">0</span></div>
+    </div>
+  </div>
+
+  <div class="section-h">Log session</div>
+  <div class="card">
+    <div class="form-row">
+      <label class="input-label">Roll notes (optional)</label>
+      <textarea class="textarea" id="bjj-notes" placeholder="What you worked on, what clicked, what to drill next..."></textarea>
+    </div>
+    <button class="btn btn-block" onclick="logBJJ()">Log session · +30 XP</button>
+  </div>
+
+  <div class="section-h">Instructionals library</div>
+  <div class="card">
+    <div class="form-row">
+      <div class="form-grid2">
+        <input class="input" id="inst-input" placeholder="Add instructional...">
+        <button class="btn btn-ghost" onclick="addInstructional()">Add</button>
+      </div>
+    </div>
+    <div class="inst-section">
+      <div class="inst-header">
+        <div class="card-sub">To watch · <span id="inst-todo-count">0</span></div>
+      </div>
+      <div id="inst-todo"></div>
+    </div>
+    <div class="inst-section">
+      <div class="inst-header">
+        <div class="card-sub">Watched · <span id="inst-done-count">0</span></div>
+      </div>
+      <div id="inst-done"></div>
+    </div>
+  </div>
+
+  <div class="section-h">Recent sessions</div>
+  <div class="card">
+    <div id="bjj-log"></div>
+  </div>
+</div>
+
+<!-- ============= WEIGHT ============= -->
+<div class="page" id="page-weight">
+  <div class="page-header">
+    <div class="page-label">Fitness · Physique</div>
+    <div class="page-title"><span class="accent">Weight</span> &amp; trajectory</div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div>
+        <div class="card-sub">Current</div>
+        <div style="font-family:var(--serif);font-size:36px;font-weight:400;letter-spacing:-0.02em;line-height:1">
+          <span id="weight-current">—</span><span style="font-size:16px;color:var(--text-dim);margin-left:3px">kg</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="card-sub">Target</div>
+        <div style="font-family:var(--serif);font-size:28px;color:var(--accent);font-weight:400">
+          <span id="weight-target">—</span><span style="font-size:14px;color:var(--text-dim);margin-left:3px">kg</span>
+        </div>
+      </div>
+    </div>
+    <div id="weight-projection" style="font-family:var(--serif);font-style:italic;color:var(--text-dim);font-size:14px;margin-top:10px">
+      Log a target to see your trajectory.
+    </div>
+  </div>
+
+  <div class="section-h">Log weight</div>
+  <div class="card">
+    <div class="form-grid2">
+      <input class="input" id="weight-input" type="number" step="0.1" placeholder="Weight (kg)">
+      <button class="btn" onclick="logWeight()">Log</button>
+    </div>
+    <div style="margin-top:10px">
+      <label class="input-label">Target weight</label>
+      <div class="form-grid2">
+        <input class="input" id="target-input" type="number" step="0.1" placeholder="Target (kg)">
+        <button class="btn btn-ghost" onclick="setTarget()">Set</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-h">Trend</div>
+  <div class="card">
+    <div class="chart-wrap" id="weight-chart-wrap">
+      <div class="empty">No weight data yet.</div>
+    </div>
+  </div>
+
+  <div class="section-h">History</div>
+  <div class="card">
+    <div id="weight-log"></div>
+  </div>
+</div>
+
+<!-- ============= CAREER ============= -->
+<div class="page" id="page-career">
+  <div class="page-header">
+    <div class="page-label">Work · Gartner</div>
+    <div class="page-title"><span class="accent">Meetings</span> booked</div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div>
+        <div class="card-sub">This month</div>
+        <div style="font-family:var(--serif);font-size:56px;font-weight:400;letter-spacing:-0.03em;line-height:1">
+          <span id="career-month">0</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="card-sub">Level</div>
+        <div style="font-family:var(--serif);font-size:36px;color:var(--accent);font-weight:400">
+          <span id="career-level">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:6px;letter-spacing:0.08em">
+        <span>TARGET: 10</span>
+        <span>BONUS: 15</span>
+      </div>
+      <div style="position:relative;height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden">
+        <div id="career-progress" style="height:100%;background:var(--accent);width:0%;transition:width 0.6s cubic-bezier(0.2,0.9,0.3,1.2)"></div>
+        <div style="position:absolute;left:66.66%;top:-3px;bottom:-3px;width:2px;background:var(--gold)"></div>
+        <div style="position:absolute;left:100%;top:-3px;bottom:-3px;width:2px;background:var(--accent);transform:translateX(-2px)"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-faint);margin-top:8px;letter-spacing:0.05em" id="career-status"></div>
+    </div>
+
+    <div class="rank-block">
+      <div class="rank-current">Current rank</div>
+      <div class="rank-name" id="career-rank-name">BDA, finding feet</div>
+      <div class="rank-of">On the path to <span id="career-rank-final">Top performer</span></div>
+    </div>
+    <div class="rank-ladder" id="career-rank-ladder"></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">This week</div>
+      <div class="stat-value"><span id="career-week">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">All time</div>
+      <div class="stat-value"><span id="career-total">0</span></div>
+    </div>
+  </div>
+
+  <div class="section-h">Log meeting</div>
+  <div class="card">
+    <button class="btn btn-block" onclick="logMeeting()">Meeting booked · +20 XP</button>
+  </div>
+
+  <div class="section-h">Recent meetings</div>
+  <div class="card">
+    <div id="career-log"></div>
+  </div>
+</div>
+
+<!-- ============= SALES ============= -->
+<div class="page" id="page-sales">
+  <div class="page-header">
+    <div class="page-label">Side venture</div>
+    <div class="page-title"><span class="accent">High-ticket</span> sales</div>
+  </div>
+
+  <div class="card">
+    <div class="card-row">
+      <div>
+        <div class="card-sub">Level</div>
+        <div style="font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-0.02em;line-height:1">
+          <span id="sales-level">1</span>
+        </div>
+        <div class="pillar-tag" id="sales-tag" style="margin-top:4px">Finding your rhythm</div>
+      </div>
+      <div style="text-align:right">
+        <div class="card-sub">This month earned</div>
+        <div style="font-family:var(--serif);font-size:32px;color:var(--accent);font-weight:400">
+          £<span id="sales-month-earn">0</span>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="sales-bar" style="width: 0%"></div></div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--text-faint);margin-top:6px;letter-spacing:0.08em" id="sales-xp-text">0 / 300 XP</div>
+
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div class="card-sub">Current role</div>
+        <div style="font-family:var(--serif);font-style:italic;font-size:15px;color:var(--text);margin-top:2px" id="role-label">DM setter · 5% commission</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleRole()" id="role-btn">Switch to closer</button>
+    </div>
+
+    <div class="rank-block">
+      <div class="rank-current">Current rank</div>
+      <div class="rank-name" id="sales-rank-name">Learning the game</div>
+      <div class="rank-of">On the path to <span id="sales-rank-final">Empire builder</span></div>
+    </div>
+    <div class="rank-ladder" id="sales-rank-ladder"></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">Calls closed (mo)</div>
+      <div class="stat-value"><span id="sales-calls-m">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Cash collected (mo)</div>
+      <div class="stat-value">£<span id="sales-cash-m">0</span></div>
+    </div>
+  </div>
+
+  <div class="section-h">Log close</div>
+  <div class="card">
+    <div class="form-row">
+      <label class="input-label">Cash collected (£)</label>
+      <input class="input" id="sales-cash-input" type="number" step="1" placeholder="e.g. 2500">
+    </div>
+    <div id="earn-preview" style="font-family:var(--mono);font-size:11px;color:var(--text-faint);margin-bottom:12px;letter-spacing:0.05em;min-height:14px"></div>
+    <button class="btn btn-block" onclick="logClose()">Log close · +100 XP</button>
+  </div>
+
+  <div class="section-h">All time</div>
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">Calls closed</div>
+      <div class="stat-value"><span id="sales-calls-total">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Cash collected</div>
+      <div class="stat-value">£<span id="sales-cash-total">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Personal earnings</div>
+      <div class="stat-value">£<span id="sales-earn-total">0</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Avg / close</div>
+      <div class="stat-value">£<span id="sales-avg">0</span></div>
+    </div>
+  </div>
+
+  <div class="section-h">Income trend · by month</div>
+  <div class="card">
+    <div class="chart-wrap" id="sales-chart-wrap">
+      <div class="empty">No monthly data yet.</div>
+    </div>
+  </div>
+
+  <div class="section-h">Recent closes</div>
+  <div class="card">
+    <div id="sales-log"></div>
+  </div>
+</div>
+
+<!-- ============= FINANCE ============= -->
+<div class="page" id="page-finance">
+  <div class="page-header">
+    <div class="page-label">Wealth · Milestones</div>
+    <div class="page-title"><span class="accent">Finance</span></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat">
+      <div class="stat-label">Portfolio</div>
+      <div class="stat-value">£<span id="fin-portfolio">0</span></div>
+      <div class="stat-sub" id="fin-portfolio-sub">Savings + investments</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Income (mo)</div>
+      <div class="stat-value">£<span id="fin-income">0</span></div>
+      <div class="stat-sub" id="fin-income-sub">This month</div>
+    </div>
+  </div>
+
+  <div class="section-h">Update figures</div>
+  <div class="card">
+    <div class="form-row">
+      <label class="input-label">Current portfolio (£)</label>
+      <div class="form-grid2">
+        <input class="input" id="portfolio-input" type="number" step="1" placeholder="Total">
+        <button class="btn btn-ghost" onclick="updatePortfolio()">Update</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="input-label">Income this month (£)</label>
+      <div class="form-grid2">
+        <input class="input" id="income-input" type="number" step="1" placeholder="Total">
+        <button class="btn btn-ghost" onclick="logIncome()">Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-h">Portfolio milestones</div>
+  <div class="card">
+    <div class="milestone-path" id="portfolio-milestones"></div>
+  </div>
+
+  <div class="section-h">Monthly income milestones</div>
+  <div class="card">
+    <div class="milestone-path" id="income-milestones"></div>
+  </div>
+
+  <div class="section-h">Income history</div>
+  <div class="card">
+    <div id="income-log"></div>
+  </div>
+</div>
+
+<!-- ============= REVIEW ============= -->
+<div class="page" id="page-review">
+  <div class="page-header">
+    <div class="page-label">Weekly review</div>
+    <div class="page-title">State of <span class="accent">Zoh</span></div>
+  </div>
+
+  <div class="ai-review">
+    <div class="ai-label">Weekly read · week <span id="review-week-num">—</span></div>
+    <div class="ai-text" id="review-text">
+      <span class="ai-loading">Collect some data this week, then open this view on any day — I'll read your logs and write you an honest read.</span>
+    </div>
+    <div class="ai-meta">
+      <span id="review-meta-left">—</span>
+      <span id="review-meta-right" style="cursor:pointer;color:var(--accent)" onclick="regenReview()">↻ Regenerate</span>
+    </div>
+  </div>
+
+  <div class="section-h">Weekly score</div>
+  <div class="card week-score-big">
+    <div class="week-score-n" id="week-score-n">—</div>
+    <div class="week-score-label">Out of 100</div>
+  </div>
+
+  <div class="section-h">Points distribution</div>
+  <div class="card" id="dist-card">
+    <div id="dist-rows"></div>
+  </div>
+
+  <div class="section-h">Momentum</div>
+  <div class="card" id="momentum-card">
+    <div id="momentum-rows"></div>
+  </div>
+
+  <div class="section-h">Milestones feed</div>
+  <div class="card" id="feed-card">
+    <div id="feed-list"></div>
+  </div>
+
+  <div class="section-h">Data</div>
+  <div class="card">
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">Export JSON</button>
+      <button class="btn btn-danger btn-sm" onclick="resetData()">Reset all</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============= LEGACY ============= -->
+<div class="page" id="page-legacy">
+  <div class="page-header">
+    <div class="page-label">Defining markers</div>
+    <div class="page-title"><span class="accent">Legacy</span></div>
+  </div>
+
+  <div class="card">
+    <div class="legacy-count">
+      <div style="text-align:center">
+        <div class="legacy-count-n"><span id="legacy-done">0</span></div>
+        <div class="legacy-count-l">Unlocked</div>
+      </div>
+      <div style="text-align:center">
+        <div class="legacy-count-n" style="color:var(--text-dim)"><span id="legacy-total">0</span></div>
+        <div class="legacy-count-l">Total</div>
+      </div>
+    </div>
+    <p style="font-family:var(--serif);font-style:italic;color:var(--text-dim);font-size:14px;line-height:1.55;text-align:center;padding:0 8px">
+      The moments that define the shape of your life. Tap to mark hit.
+    </p>
+  </div>
+
+  <div class="section-h">Add new</div>
+  <div class="card">
+    <div class="form-grid2">
+      <input class="input" id="legacy-input" placeholder="e.g. Run a marathon">
+      <button class="btn btn-ghost" onclick="addLegacy()">Add</button>
+    </div>
+  </div>
+
+  <div class="section-h">All markers</div>
+  <div class="legacy-grid" id="legacy-grid"></div>
+</div>
+
+<!-- ============= BOTTOM NAV ============= -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <button class="nav-btn active" data-page="home">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-page="gym">
+      <svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>
+      Gym
+    </button>
+    <button class="nav-btn" data-page="bjj">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/></svg>
+      BJJ
+    </button>
+    <button class="nav-btn" data-page="weight">
+      <svg viewBox="0 0 24 24"><path d="M4 21l4-12h8l4 12M8 9V5a4 4 0 0 1 8 0v4"/></svg>
+      Weight
+    </button>
+    <button class="nav-btn" data-page="career">
+      <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      Career
+    </button>
+    <button class="nav-btn" data-page="sales">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Sales
+    </button>
+    <button class="nav-btn" data-page="finance">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9h18M7 14h3"/></svg>
+      Finance
+    </button>
+    <button class="nav-btn" data-page="legacy">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 14.5 7.1 17.2 8 11.7 4 7.8l5.5-.8z"/></svg>
+      Legacy
+    </button>
+    <button class="nav-btn" data-page="review">
+      <svg viewBox="0 0 24 24"><path d="M3 3h18v4H3zM3 10h18v4H3zM3 17h12v4H3z"/></svg>
+      Review
+    </button>
+  </div>
+</nav>
+<div class="nav-hint"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======================= STATE =======================
+const STATE_KEY = 'zoh-os-state-v1';
+const DEFAULT_STATE = {
+  gym: { xp: 0, sessions: [], pbs: [] },
+  bjj: { xp: 0, sessions: [], instructionals: [] },
+  weight: { entries: [], target: null },
+  career: { meetings: [] },
+  sales: { closes: [], role: 'setter' },
+  finance: {
+    portfolio: 0,
+    portfolioHistory: [],
+    incomes: [],
+    milestonesPortfolio: [
+      { amount: 2500, hit: false, hitDate: null },
+      { amount: 5000, hit: false, hitDate: null },
+      { amount: 10000, hit: false, hitDate: null },
+      { amount: 20000, hit: false, hitDate: null },
+      { amount: 50000, hit: false, hitDate: null }
+    ],
+    milestonesIncome: [
+      { amount: 3000, hit: false, hitDate: null },
+      { amount: 5000, hit: false, hitDate: null },
+      { amount: 7500, hit: false, hitDate: null },
+      { amount: 10000, hit: false, hitDate: null },
+      { amount: 15000, hit: false, hitDate: null }
+    ]
+  },
+  legacy: {
+    items: [
+      { id: 1, name: 'Own my first home', done: false, hitDate: null, locked: true },
+      { id: 2, name: 'Earn my blue belt', done: false, hitDate: null, locked: true },
+      { id: 3, name: 'Win a BJJ gold medal', done: false, hitDate: null, locked: true },
+      { id: 4, name: 'Go on a hike', done: false, hitDate: null, locked: true },
+      { id: 5, name: 'Read 5 books', done: false, hitDate: null, locked: true },
+      { id: 6, name: '1,000 social media followers', done: false, hitDate: null, locked: true },
+      { id: 7, name: '600 credit score', done: false, hitDate: null, locked: true },
+      { id: 8, name: '5 figures in investments', done: false, hitDate: null, locked: true }
+    ]
+  },
+  feed: [],
+  review: { cache: null, cacheWeek: null }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return deepCopy(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return mergeDefaults(parsed, DEFAULT_STATE);
+  } catch(e) {
+    return deepCopy(DEFAULT_STATE);
+  }
+}
+function mergeDefaults(obj, def) {
+  const out = deepCopy(def);
+  for (const k in obj) {
+    if (obj[k] !== null && typeof obj[k] === 'object' && !Array.isArray(obj[k]) && out[k]) {
+      out[k] = mergeDefaults(obj[k], out[k]);
+    } else {
+      out[k] = obj[k];
+    }
+  }
+  return out;
+}
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+function saveState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ======================= UTILS =======================
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = (now - d) / 86400000;
+  if (diff < 1 && d.getDate() === now.getDate()) return 'Today';
+  if (diff < 2 && d.getDate() === now.getDate() - 1) return 'Yesterday';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + months[d.getMonth()];
+}
+function fmtFullDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function fmtMoney(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 10000) return (n/1000).toFixed(0) + 'k';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+  return Math.round(n).toLocaleString();
+}
+function weekStart(d = new Date()) {
+  const day = d.getDay() || 7;
+  const start = new Date(d);
+  start.setHours(0,0,0,0);
+  start.setDate(start.getDate() - day + 1);
+  return start;
+}
+function monthKey(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function weekKey(d = new Date()) {
+  const ws = weekStart(d);
+  return ws.getFullYear() + '-W' + Math.ceil(((ws - new Date(ws.getFullYear(),0,1))/86400000 + 1)/7);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ======================= XP / LEVELS =======================
+function xpForLevel(level) {
+  return Math.floor(100 * Math.pow(level, 1.35));
+}
+function levelFromXP(xp) {
+  let lvl = 1, total = 0;
+  while (true) {
+    const need = xpForLevel(lvl);
+    if (total + need > xp) return { level: lvl, xpInLevel: xp - total, xpNeeded: need };
+    total += need;
+    lvl++;
+    if (lvl > 200) return { level: lvl, xpInLevel: 0, xpNeeded: xpForLevel(lvl) };
+  }
+}
+
+// ======================= RANK SYSTEMS =======================
+const RANKS = {
+  gym: [
+    { min: 1,  name: 'Untrained' },
+    { min: 4,  name: 'Building base' },
+    { min: 8,  name: 'Consistent trainee' },
+    { min: 14, name: 'Developed physique' },
+    { min: 22, name: 'Noticeably strong' },
+    { min: 32, name: 'Athletic build' },
+    { min: 45, name: 'Peak physique' }
+  ],
+  bjj: [
+    { min: 1,  name: 'White belt, fresh' },
+    { min: 6,  name: 'White belt, solid' },
+    { min: 11, name: 'Blue belt range' },
+    { min: 18, name: 'Blue belt, settled' },
+    { min: 26, name: 'Purple belt range' },
+    { min: 36, name: 'Purple belt, refined' },
+    { min: 48, name: 'Brown belt range' },
+    { min: 62, name: 'Black belt' }
+  ],
+  career: [
+    { min: 1,  name: 'BDA, finding feet' },
+    { min: 5,  name: 'Consistent BDA' },
+    { min: 10, name: 'Target-hitter' },
+    { min: 16, name: 'Bonus earner' },
+    { min: 24, name: 'Top performer' },
+    { min: 34, name: 'Senior closer' }
+  ],
+  sales: [
+    { min: 1,  name: 'Learning the game' },
+    { min: 4,  name: 'First wins' },
+    { min: 8,  name: '£3k month in sight' },
+    { min: 14, name: '£5k months' },
+    { min: 22, name: '£7.5k momentum' },
+    { min: 32, name: 'Five-figure months' },
+    { min: 46, name: 'Compounding' },
+    { min: 60, name: 'Empire builder' }
+  ],
+  overall: [
+    { min: 1,  name: 'The architect' },
+    { min: 6,  name: 'The builder' },
+    { min: 14, name: 'The operator' },
+    { min: 24, name: 'The craftsman' },
+    { min: 36, name: 'The closer' },
+    { min: 52, name: 'The authority' },
+    { min: 72, name: 'The sovereign' }
+  ]
+};
+
+function rankFor(key, level) {
+  const ladder = RANKS[key];
+  let current = ladder[0], currentIdx = 0;
+  for (let i = 0; i < ladder.length; i++) {
+    if (level >= ladder[i].min) { current = ladder[i]; currentIdx = i; }
+  }
+  const final = ladder[ladder.length - 1];
+  const next = ladder[currentIdx + 1] || null;
+  return { current, next, final, currentIdx, all: ladder };
+}
+
+function renderRankLadder(containerId, key, level) {
+  const info = rankFor(key, level);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = info.all.map((r, i) => {
+    const passed = i < info.currentIdx;
+    const current = i === info.currentIdx;
+    const cls = current ? 'current' : passed ? 'passed' : '';
+    return `<div class="rank-step ${cls}">
+      <div class="rank-step-level">LVL ${r.min}+</div>
+      <div class="rank-step-name">${r.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function gymXP() {
+  let xp = state.gym.sessions.length * 25;
+  xp += state.gym.pbs.length * 40;
+  // weekly bonus: for each week with 4+ sessions, +50
+  const weekBuckets = {};
+  state.gym.sessions.forEach(s => {
+    const wk = weekKey(new Date(s.date));
+    weekBuckets[wk] = (weekBuckets[wk] || 0) + 1;
+  });
+  Object.values(weekBuckets).forEach(c => { if (c >= 4) xp += 50; });
+  return xp;
+}
+function bjjXP() {
+  let xp = state.bjj.sessions.length * 30;
+  xp += state.bjj.instructionals.filter(i => i.done).length * 25;
+  return xp;
+}
+function careerXP() {
+  let xp = state.career.meetings.length * 20;
+  // monthly bonuses
+  const buckets = {};
+  state.career.meetings.forEach(m => {
+    const k = monthKey(m.date);
+    buckets[k] = (buckets[k] || 0) + 1;
+  });
+  Object.values(buckets).forEach(c => {
+    if (c >= 10) xp += 50;
+    if (c >= 15) xp += 100;
+  });
+  return xp;
+}
+function salesXP() {
+  let xp = state.sales.closes.length * 100;
+  const totalCash = state.sales.closes.reduce((s,c)=>s+c.cash,0);
+  xp += Math.floor(totalCash / 100);
+  return xp;
+}
+function financeXP() {
+  let xp = 0;
+  state.finance.milestonesPortfolio.forEach(m => { if (m.hit) xp += 150; });
+  state.finance.milestonesIncome.forEach(m => { if (m.hit) xp += 150; });
+  return xp;
+}
+function legacyXP() {
+  return (state.legacy?.items || []).filter(i => i.done).length * 250;
+}
+function overallXP() {
+  return gymXP() + bjjXP() + careerXP() + salesXP() + financeXP() + legacyXP() + (state.weight.entries.length * 3);
+}
+
+function commissionRate() {
+  return (state.sales.role || 'setter') === 'closer' ? 0.10 : 0.05;
+}
+
+function overallTag(level) {
+  return rankFor('overall', level).current.name.toLowerCase();
+}
+
+// ======================= BJJ BELT CALIB =======================
+function bjjBelt(level) {
+  return rankFor('bjj', level).current.name;
+}
+function salesTag(level) {
+  return rankFor('sales', level).current.name;
+}
+
+// ======================= NAV =======================
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const page = btn.dataset.page;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) target.classList.add('active');
+    if (page === 'review') ensureWeeklyReview();
+    // keep active nav button visible in horizontal scroll
+    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(e) {}
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+
+// Pillar cards dynamically navigate too
+function goToPage(page) {
+  const btn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+  if (btn) {
+    btn.click();
+  } else {
+    // non-nav pages (weight, career, finance)
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+}
+
+// ======================= GYM =======================
+let gymMuscles = [];
+document.querySelectorAll('#muscle-chips .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    c.classList.toggle('active');
+    const m = c.dataset.m;
+    if (gymMuscles.includes(m)) gymMuscles = gymMuscles.filter(x=>x!==m);
+    else gymMuscles.push(m);
+  });
+});
+
+function logGym() {
+  if (gymMuscles.length === 0) { toast('Pick at least one muscle group'); return; }
+  const notes = document.getElementById('gym-notes').value.trim();
+  const session = { date: Date.now(), muscles: [...gymMuscles], notes };
+  state.gym.sessions.push(session);
+  addFeed('Gym session · ' + gymMuscles.join(', '), '+25 XP');
+  saveState();
+  gymMuscles = [];
+  document.querySelectorAll('#muscle-chips .chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('gym-notes').value = '';
+  toast('+25 XP');
+  render();
+}
+
+function deleteGym(idx) {
+  state.gym.sessions.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function logPB() {
+  const name = document.getElementById('pb-name').value.trim();
+  const value = parseFloat(document.getElementById('pb-value').value);
+  if (!name || !value) { toast('Enter name and value'); return; }
+  const existing = state.gym.pbs.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (existing && value <= existing.value) { toast('Not a PB — previous was ' + existing.value + 'kg'); return; }
+  if (existing) { existing.value = value; existing.date = Date.now(); }
+  else state.gym.pbs.push({ name, value, date: Date.now() });
+  addFeed('New PB · ' + name + ' at ' + value + 'kg', '+40 XP');
+  saveState();
+  document.getElementById('pb-name').value = '';
+  document.getElementById('pb-value').value = '';
+  toast('New PB! +40 XP');
+  render();
+}
+
+function deletePB(idx) {
+  state.gym.pbs.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function renderGym() {
+  const xp = gymXP();
+  const { level, xpInLevel, xpNeeded } = levelFromXP(xp);
+  document.getElementById('gym-level').textContent = level;
+  document.getElementById('gym-bar').style.width = Math.min(100, (xpInLevel/xpNeeded)*100) + '%';
+  document.getElementById('gym-xp-text').textContent = xpInLevel + ' / ' + xpNeeded + ' XP';
+
+  // rank
+  const rankInfo = rankFor('gym', level);
+  document.getElementById('gym-rank-name').textContent = rankInfo.current.name;
+  document.getElementById('gym-rank-final').textContent = rankInfo.final.name;
+  renderRankLadder('gym-rank-ladder', 'gym', level);
+
+  // strength score = sum of normalized PBs
+  const score = state.gym.pbs.reduce((s,p) => s + p.value, 0);
+  document.getElementById('strength-score').textContent = Math.round(score);
+
+  // this week count
+  const ws = weekStart();
+  const weekSessions = state.gym.sessions.filter(s => new Date(s.date) >= ws);
+  document.getElementById('gym-week-count').textContent = weekSessions.length;
+
+  // streak of weeks with 4+
+  let streak = 0;
+  const now = new Date();
+  for (let w = 0; w < 52; w++) {
+    const start = new Date(now); start.setDate(start.getDate() - 7*w);
+    const wsW = weekStart(start);
+    const we = new Date(wsW); we.setDate(we.getDate() + 7);
+    const c = state.gym.sessions.filter(s => { const d = new Date(s.date); return d>=wsW && d<we; }).length;
+    if (w === 0 && c < 4) { if (c === 0) break; continue; }
+    if (c >= 4) streak++;
+    else break;
+  }
+  document.getElementById('gym-streak').textContent = streak;
+
+  // muscle heatmap
+  const muscles = ['chest','back','legs','shoulders','arms','core'];
+  const cutoff = Date.now() - 14*86400000;
+  const counts = {};
+  const lastHit = {};
+  muscles.forEach(m => { counts[m] = 0; lastHit[m] = null; });
+  state.gym.sessions.filter(s => s.date > cutoff).forEach(s => {
+    s.muscles.forEach(m => {
+      counts[m] = (counts[m] || 0) + 1;
+      if (!lastHit[m] || s.date > lastHit[m]) lastHit[m] = s.date;
+    });
+  });
+  const heat = document.getElementById('muscle-heat');
+  heat.innerHTML = muscles.map(m => {
+    const c = counts[m];
+    const daysSince = lastHit[m] ? Math.floor((Date.now() - lastHit[m])/86400000) : null;
+    let bg = 'rgba(255,255,255,0.02)', border = 'var(--border)';
+    if (c >= 4) { bg = 'rgba(212,255,61,0.18)'; border = 'var(--accent)'; }
+    else if (c >= 2) { bg = 'rgba(212,255,61,0.08)'; border = 'rgba(212,255,61,0.3)'; }
+    else if (c === 1) { bg = 'rgba(255,255,255,0.04)'; border = 'var(--border-strong)'; }
+    else { bg = 'rgba(255,90,78,0.06)'; border = 'rgba(255,90,78,0.25)'; }
+    return `<div class="heat-cell" style="background:${bg};border-color:${border}">
+      <div class="heat-name">${m}</div>
+      <div class="heat-count">${c}</div>
+      <div class="heat-days">${lastHit[m] ? daysSince + 'd ago' : '—'}</div>
+    </div>`;
+  }).join('');
+
+  // PBs
+  const pbList = document.getElementById('pb-list');
+  if (state.gym.pbs.length === 0) {
+    pbList.innerHTML = '<div class="empty">No PBs logged yet.</div>';
+  } else {
+    pbList.innerHTML = [...state.gym.pbs].sort((a,b)=>b.value-a.value).map((p,i) => {
+      const origIdx = state.gym.pbs.indexOf(p);
+      return `<div class="pb-item">
+        <div class="pb-name">${escapeHtml(p.name)}</div>
+        <div class="pb-value">${p.value}kg</div>
+        <button class="log-del" onclick="deletePB(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+
+  // log
+  const log = document.getElementById('gym-log');
+  if (state.gym.sessions.length === 0) {
+    log.innerHTML = '<div class="empty">No sessions yet.</div>';
+  } else {
+    log.innerHTML = [...state.gym.sessions].reverse().slice(0,8).map((s,i) => {
+      const origIdx = state.gym.sessions.length - 1 - i;
+      return `<div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${fmtDate(s.date)}</div>
+          <div class="log-title">${s.muscles.map(m=>m[0].toUpperCase()+m.slice(1)).join(' · ')}</div>
+          ${s.notes ? `<div class="log-detail">${escapeHtml(s.notes)}</div>` : ''}
+        </div>
+        <div class="log-xp">+25</div>
+        <button class="log-del" onclick="deleteGym(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ======================= BJJ =======================
+function logBJJ() {
+  const notes = document.getElementById('bjj-notes').value.trim();
+  state.bjj.sessions.push({ date: Date.now(), notes });
+  addFeed('BJJ session logged', '+30 XP');
+  saveState();
+  document.getElementById('bjj-notes').value = '';
+  toast('+30 XP');
+  render();
+}
+
+function deleteBJJ(idx) {
+  state.bjj.sessions.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function addInstructional() {
+  const name = document.getElementById('inst-input').value.trim();
+  if (!name) return;
+  state.bjj.instructionals.push({ name, done: false, added: Date.now(), completed: null });
+  saveState();
+  document.getElementById('inst-input').value = '';
+  render();
+}
+
+function toggleInst(idx) {
+  const inst = state.bjj.instructionals[idx];
+  inst.done = !inst.done;
+  inst.completed = inst.done ? Date.now() : null;
+  if (inst.done) {
+    addFeed('Instructional complete · ' + inst.name, '+25 XP');
+    toast('+25 XP');
+  }
+  saveState();
+  render();
+}
+
+function deleteInst(idx) {
+  state.bjj.instructionals.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function renderBJJ() {
+  const xp = bjjXP();
+  const { level, xpInLevel, xpNeeded } = levelFromXP(xp);
+  document.getElementById('bjj-level').textContent = level;
+  document.getElementById('bjj-bar').style.width = Math.min(100,(xpInLevel/xpNeeded)*100) + '%';
+  document.getElementById('bjj-xp-text').textContent = xpInLevel + ' / ' + xpNeeded + ' XP';
+  document.getElementById('bjj-belt').textContent = bjjBelt(level);
+
+  // rank
+  const rankInfo = rankFor('bjj', level);
+  document.getElementById('bjj-rank-name').textContent = rankInfo.current.name;
+  document.getElementById('bjj-rank-final').textContent = rankInfo.final.name;
+  renderRankLadder('bjj-rank-ladder', 'bjj', level);
+
+  // mat time (assume 1.5 hrs per session)
+  const matHours = (state.bjj.sessions.length * 1.5).toFixed(1);
+  document.getElementById('bjj-mat-hours').textContent = matHours;
+
+  const ws = weekStart();
+  const weekC = state.bjj.sessions.filter(s => new Date(s.date) >= ws).length;
+  document.getElementById('bjj-week-count').textContent = weekC;
+  document.getElementById('bjj-total').textContent = state.bjj.sessions.length;
+
+  // instructionals
+  const todo = state.bjj.instructionals.filter(i => !i.done);
+  const done = state.bjj.instructionals.filter(i => i.done);
+  document.getElementById('inst-todo-count').textContent = todo.length;
+  document.getElementById('inst-done-count').textContent = done.length;
+
+  const todoEl = document.getElementById('inst-todo');
+  todoEl.innerHTML = todo.length === 0
+    ? '<div class="empty" style="padding:12px">Queue empty.</div>'
+    : todo.map(i => {
+      const origIdx = state.bjj.instructionals.indexOf(i);
+      return `<div class="inst-item">
+        <div class="inst-check" onclick="toggleInst(${origIdx})"></div>
+        <div class="inst-name">${escapeHtml(i.name)}</div>
+        <button class="log-del" onclick="deleteInst(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+
+  const doneEl = document.getElementById('inst-done');
+  doneEl.innerHTML = done.length === 0
+    ? '<div class="empty" style="padding:12px">None yet.</div>'
+    : done.slice(-10).reverse().map(i => {
+      const origIdx = state.bjj.instructionals.indexOf(i);
+      return `<div class="inst-item done">
+        <div class="inst-check checked" onclick="toggleInst(${origIdx})"></div>
+        <div class="inst-name">${escapeHtml(i.name)}</div>
+        <button class="log-del" onclick="deleteInst(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+
+  // log
+  const log = document.getElementById('bjj-log');
+  if (state.bjj.sessions.length === 0) {
+    log.innerHTML = '<div class="empty">No sessions yet.</div>';
+  } else {
+    log.innerHTML = [...state.bjj.sessions].reverse().slice(0,8).map((s,i) => {
+      const origIdx = state.bjj.sessions.length - 1 - i;
+      return `<div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${fmtDate(s.date)}</div>
+          <div class="log-title">Session on the mat</div>
+          ${s.notes ? `<div class="log-detail">${escapeHtml(s.notes)}</div>` : ''}
+        </div>
+        <div class="log-xp">+30</div>
+        <button class="log-del" onclick="deleteBJJ(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ======================= WEIGHT =======================
+function logWeight() {
+  const v = parseFloat(document.getElementById('weight-input').value);
+  if (!v) { toast('Enter a weight'); return; }
+  state.weight.entries.push({ date: Date.now(), value: v });
+  saveState();
+  document.getElementById('weight-input').value = '';
+  toast('Logged');
+  render();
+}
+
+function setTarget() {
+  const v = parseFloat(document.getElementById('target-input').value);
+  if (!v) return;
+  state.weight.target = v;
+  saveState();
+  document.getElementById('target-input').value = '';
+  toast('Target set');
+  render();
+}
+
+function deleteWeight(idx) {
+  state.weight.entries.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function renderWeight() {
+  const entries = [...state.weight.entries].sort((a,b)=>a.date-b.date);
+  const current = entries.length ? entries[entries.length-1].value : null;
+  document.getElementById('weight-current').textContent = current != null ? current : '—';
+  document.getElementById('weight-target').textContent = state.weight.target != null ? state.weight.target : '—';
+
+  // trajectory
+  const proj = document.getElementById('weight-projection');
+  if (current != null && state.weight.target != null && entries.length >= 3) {
+    const recent = entries.slice(-7);
+    const first = recent[0]; const last = recent[recent.length-1];
+    const dayDiff = (last.date - first.date) / 86400000;
+    if (dayDiff > 0) {
+      const ratePerDay = (last.value - first.value) / dayDiff;
+      const gap = state.weight.target - current;
+      const dir = gap > 0 ? 'gain' : 'lose';
+      const absGap = Math.abs(gap);
+      if (Math.sign(ratePerDay) === Math.sign(gap) && ratePerDay !== 0) {
+        const weeks = Math.abs(absGap / (ratePerDay * 7));
+        proj.innerHTML = `At current pace, you hit <em style="color:var(--accent);font-style:normal">${state.weight.target}kg</em> in ~${weeks.toFixed(1)} weeks.`;
+      } else if (Math.abs(ratePerDay) < 0.01) {
+        proj.textContent = `Weight is stable. You need to ${dir} ${absGap.toFixed(1)}kg to hit target.`;
+      } else {
+        proj.textContent = `Trending the wrong way — you need to ${dir} ${absGap.toFixed(1)}kg.`;
+      }
+    }
+  } else if (current != null && state.weight.target != null) {
+    const gap = state.weight.target - current;
+    proj.textContent = `${gap > 0 ? 'Gain' : 'Lose'} ${Math.abs(gap).toFixed(1)}kg to hit target. Log a few more entries for a trajectory.`;
+  }
+
+  // chart
+  const wrap = document.getElementById('weight-chart-wrap');
+  if (entries.length < 2) {
+    wrap.innerHTML = '<div class="empty">Log at least 2 weights to see a trend.</div>';
+  } else {
+    wrap.innerHTML = drawLineChart(entries.map(e => ({x: e.date, y: e.value})), 'kg', state.weight.target);
+  }
+
+  // log
+  const log = document.getElementById('weight-log');
+  if (entries.length === 0) {
+    log.innerHTML = '<div class="empty">No history.</div>';
+  } else {
+    log.innerHTML = [...state.weight.entries].reverse().slice(0,10).map((e,i) => {
+      const origIdx = state.weight.entries.length - 1 - i;
+      return `<div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${fmtDate(e.date)}</div>
+          <div class="log-title">${e.value}kg</div>
+        </div>
+        <button class="log-del" onclick="deleteWeight(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ======================= CAREER =======================
+function logMeeting() {
+  state.career.meetings.push({ date: Date.now() });
+  addFeed('Meeting booked', '+20 XP');
+  saveState();
+  toast('+20 XP');
+  render();
+}
+
+function deleteMeeting(idx) {
+  state.career.meetings.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function renderCareer() {
+  const xp = careerXP();
+  const { level } = levelFromXP(xp);
+  document.getElementById('career-level').textContent = level;
+
+  // rank
+  const rankInfo = rankFor('career', level);
+  document.getElementById('career-rank-name').textContent = rankInfo.current.name;
+  document.getElementById('career-rank-final').textContent = rankInfo.final.name;
+  renderRankLadder('career-rank-ladder', 'career', level);
+
+  const now = new Date();
+  const mKey = monthKey(Date.now());
+  const monthCount = state.career.meetings.filter(m => monthKey(m.date) === mKey).length;
+  document.getElementById('career-month').textContent = monthCount;
+
+  const ws = weekStart();
+  const weekCount = state.career.meetings.filter(m => new Date(m.date) >= ws).length;
+  document.getElementById('career-week').textContent = weekCount;
+  document.getElementById('career-total').textContent = state.career.meetings.length;
+
+  // progress bar up to 15 (cap visual at 15)
+  const pct = Math.min(100, (monthCount / 15) * 100);
+  document.getElementById('career-progress').style.width = pct + '%';
+
+  const statusEl = document.getElementById('career-status');
+  if (monthCount >= 15) statusEl.innerHTML = '<span style="color:var(--accent)">✓ MAX BONUS UNLOCKED</span>';
+  else if (monthCount >= 10) statusEl.innerHTML = `<span style="color:var(--gold)">✓ TARGET HIT</span> · ${15-monthCount} more for bonus`;
+  else statusEl.innerHTML = `${10-monthCount} to target · ${15-monthCount} to bonus`;
+
+  // log
+  const log = document.getElementById('career-log');
+  if (state.career.meetings.length === 0) {
+    log.innerHTML = '<div class="empty">No meetings logged.</div>';
+  } else {
+    log.innerHTML = [...state.career.meetings].reverse().slice(0,10).map((m,i) => {
+      const origIdx = state.career.meetings.length - 1 - i;
+      return `<div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${fmtDate(m.date)}</div>
+          <div class="log-title">Meeting booked</div>
+        </div>
+        <div class="log-xp">+20</div>
+        <button class="log-del" onclick="deleteMeeting(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ======================= SALES =======================
+function logClose() {
+  const cash = parseFloat(document.getElementById('sales-cash-input').value);
+  if (!cash || cash <= 0) { toast('Enter cash amount'); return; }
+  const rate = commissionRate();
+  const earn = Math.round(cash * rate);
+  const close = { date: Date.now(), cash, earnings: earn, rate, role: state.sales.role || 'setter' };
+  state.sales.closes.push(close);
+  addFeed('Close · £' + fmtMoney(cash) + ' cash, £' + fmtMoney(earn) + ' earned', '+100 XP');
+  saveState();
+  document.getElementById('sales-cash-input').value = '';
+  document.getElementById('earn-preview').textContent = '';
+  toast('Close logged · +100 XP');
+  render();
+}
+
+function toggleRole() {
+  const current = state.sales.role || 'setter';
+  state.sales.role = current === 'setter' ? 'closer' : 'setter';
+  saveState();
+  render();
+  toast(state.sales.role === 'closer' ? 'Closer mode · 10% commission' : 'DM setter · 5% commission');
+}
+
+function deleteClose(idx) {
+  state.sales.closes.splice(idx, 1);
+  saveState();
+  render();
+}
+
+// Earnings preview as user types
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.id === 'sales-cash-input') {
+    const cash = parseFloat(e.target.value);
+    const prev = document.getElementById('earn-preview');
+    if (prev) {
+      if (cash && cash > 0) {
+        const rate = commissionRate();
+        const earn = Math.round(cash * rate);
+        prev.textContent = '→ YOU EARN £' + fmtMoney(earn) + ' (' + Math.round(rate*100) + '% COMMISSION)';
+        prev.style.color = 'var(--accent)';
+      } else {
+        prev.textContent = '';
+      }
+    }
+  }
+});
+
+// ======================= LEGACY =======================
+function addLegacy() {
+  const name = document.getElementById('legacy-input').value.trim();
+  if (!name) return;
+  const maxId = state.legacy.items.reduce((m,i)=>Math.max(m, i.id||0), 0);
+  state.legacy.items.push({ id: maxId + 1, name, done: false, hitDate: null, locked: false });
+  saveState();
+  document.getElementById('legacy-input').value = '';
+  render();
+  toast('Added');
+}
+
+function toggleLegacy(id) {
+  const item = state.legacy.items.find(i => i.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  item.hitDate = item.done ? Date.now() : null;
+  if (item.done) {
+    addFeed('Legacy unlocked · ' + item.name, '+250 XP');
+    toast('Legacy unlocked · +250 XP');
+  }
+  saveState();
+  render();
+}
+
+function deleteLegacy(id) {
+  const item = state.legacy.items.find(i => i.id === id);
+  if (!item) return;
+  if (item.locked && !confirm('This is a default marker. Delete anyway?')) return;
+  if (!item.locked && !confirm('Delete this marker?')) return;
+  state.legacy.items = state.legacy.items.filter(i => i.id !== id);
+  saveState();
+  render();
+}
+
+function renderLegacy() {
+  const items = state.legacy.items;
+  const done = items.filter(i => i.done).length;
+  document.getElementById('legacy-done').textContent = done;
+  document.getElementById('legacy-total').textContent = items.length;
+  const grid = document.getElementById('legacy-grid');
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty">No markers yet. Add one above.</div>';
+    return;
+  }
+  // sort: done first by hit date desc, then undone
+  const sorted = [...items].sort((a,b) => {
+    if (a.done && !b.done) return -1;
+    if (!a.done && b.done) return 1;
+    if (a.done && b.done) return (b.hitDate||0) - (a.hitDate||0);
+    return (a.id||0) - (b.id||0);
+  });
+  grid.innerHTML = sorted.map(item => `
+    <div class="legacy-item ${item.done ? 'done' : ''}" onclick="toggleLegacy(${item.id})">
+      <div class="legacy-dot">${item.done ? '✓' : '○'}</div>
+      <div class="legacy-body">
+        <div class="legacy-title">${escapeHtml(item.name)}</div>
+        <div class="legacy-meta">${item.done && item.hitDate ? 'Unlocked ' + fmtFullDate(item.hitDate) : 'Tap to mark unlocked'}</div>
+      </div>
+      <button class="legacy-del" onclick="event.stopPropagation();deleteLegacy(${item.id})">×</button>
+    </div>
+  `).join('');
+}
+
+function renderSales() {
+  const xp = salesXP();
+  const { level, xpInLevel, xpNeeded } = levelFromXP(xp);
+  document.getElementById('sales-level').textContent = level;
+  document.getElementById('sales-bar').style.width = Math.min(100,(xpInLevel/xpNeeded)*100) + '%';
+  document.getElementById('sales-xp-text').textContent = xpInLevel + ' / ' + xpNeeded + ' XP';
+  document.getElementById('sales-tag').textContent = salesTag(level);
+
+  // role
+  const role = state.sales.role || 'setter';
+  const roleLabel = document.getElementById('role-label');
+  const roleBtn = document.getElementById('role-btn');
+  if (roleLabel) {
+    roleLabel.textContent = role === 'closer' ? 'Closer · 10% commission' : 'DM setter · 5% commission';
+  }
+  if (roleBtn) {
+    roleBtn.textContent = role === 'closer' ? 'Switch to setter' : 'Switch to closer';
+  }
+
+  // rank
+  const rankInfo = rankFor('sales', level);
+  document.getElementById('sales-rank-name').textContent = rankInfo.current.name;
+  document.getElementById('sales-rank-final').textContent = rankInfo.final.name;
+  renderRankLadder('sales-rank-ladder', 'sales', level);
+
+  const mKey = monthKey(Date.now());
+  const monthCloses = state.sales.closes.filter(c => monthKey(c.date) === mKey);
+  document.getElementById('sales-calls-m').textContent = monthCloses.length;
+  document.getElementById('sales-cash-m').textContent = fmtMoney(monthCloses.reduce((s,c)=>s+c.cash,0));
+  document.getElementById('sales-month-earn').textContent = fmtMoney(monthCloses.reduce((s,c)=>s+c.earnings,0));
+
+  const totalCash = state.sales.closes.reduce((s,c)=>s+c.cash,0);
+  const totalEarn = state.sales.closes.reduce((s,c)=>s+c.earnings,0);
+  document.getElementById('sales-calls-total').textContent = state.sales.closes.length;
+  document.getElementById('sales-cash-total').textContent = fmtMoney(totalCash);
+  document.getElementById('sales-earn-total').textContent = fmtMoney(totalEarn);
+  document.getElementById('sales-avg').textContent = state.sales.closes.length ? fmtMoney(totalEarn/state.sales.closes.length) : '0';
+
+  // monthly income chart
+  const buckets = {};
+  state.sales.closes.forEach(c => {
+    const k = monthKey(c.date);
+    buckets[k] = (buckets[k] || 0) + c.earnings;
+  });
+  const points = Object.keys(buckets).sort().map(k => {
+    const [y,m] = k.split('-');
+    return { x: new Date(parseInt(y), parseInt(m)-1, 1).getTime(), y: buckets[k] };
+  });
+  const wrap = document.getElementById('sales-chart-wrap');
+  if (points.length < 2) {
+    wrap.innerHTML = '<div class="empty">Log closes across multiple months to see trend.</div>';
+  } else {
+    wrap.innerHTML = drawLineChart(points, '£', null, true);
+  }
+
+  // log
+  const log = document.getElementById('sales-log');
+  if (state.sales.closes.length === 0) {
+    log.innerHTML = '<div class="empty">No closes yet.</div>';
+  } else {
+    log.innerHTML = [...state.sales.closes].reverse().slice(0,10).map((c,i) => {
+      const origIdx = state.sales.closes.length - 1 - i;
+      const rateShown = c.rate ? Math.round(c.rate*100) + '%' : '5%';
+      return `<div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${fmtDate(c.date)} · ${rateShown}</div>
+          <div class="log-title">£${fmtMoney(c.cash)} cash collected</div>
+          <div class="log-detail">£${fmtMoney(c.earnings)} earned</div>
+        </div>
+        <div class="log-xp">+100</div>
+        <button class="log-del" onclick="deleteClose(${origIdx})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ======================= FINANCE =======================
+function updatePortfolio() {
+  const v = parseFloat(document.getElementById('portfolio-input').value);
+  if (isNaN(v)) return;
+  const prev = state.finance.portfolio;
+  state.finance.portfolio = v;
+  state.finance.portfolioHistory.push({ date: Date.now(), value: v });
+  // check milestones
+  state.finance.milestonesPortfolio.forEach(m => {
+    if (!m.hit && v >= m.amount) {
+      m.hit = true;
+      m.hitDate = Date.now();
+      addFeed('Milestone unlocked · £' + fmtMoney(m.amount) + ' portfolio', '+150 XP');
+      toast('Milestone! £' + fmtMoney(m.amount));
+    }
+  });
+  saveState();
+  document.getElementById('portfolio-input').value = '';
+  render();
+}
+
+function logIncome() {
+  const v = parseFloat(document.getElementById('income-input').value);
+  if (isNaN(v) || v < 0) return;
+  const mKey = monthKey(Date.now());
+  const existing = state.finance.incomes.find(i => i.monthKey === mKey);
+  if (existing) existing.amount = v;
+  else state.finance.incomes.push({ date: Date.now(), monthKey: mKey, amount: v });
+  // check milestones
+  state.finance.milestonesIncome.forEach(m => {
+    if (!m.hit && v >= m.amount) {
+      m.hit = true;
+      m.hitDate = Date.now();
+      addFeed('Milestone unlocked · £' + fmtMoney(m.amount) + '/mo income', '+150 XP');
+      toast('Milestone! £' + fmtMoney(m.amount) + '/mo');
+    }
+  });
+  saveState();
+  document.getElementById('income-input').value = '';
+  render();
+}
+
+function toggleMilestone(category, idx) {
+  const arr = category === 'portfolio' ? state.finance.milestonesPortfolio : state.finance.milestonesIncome;
+  const m = arr[idx];
+  m.hit = !m.hit;
+  m.hitDate = m.hit ? Date.now() : null;
+  if (m.hit) {
+    addFeed('Milestone · £' + fmtMoney(m.amount) + (category === 'income' ? '/mo' : ' portfolio'), '+150 XP');
+    toast('+150 XP');
+  }
+  saveState();
+  render();
+}
+
+function renderFinance() {
+  document.getElementById('fin-portfolio').textContent = fmtMoney(state.finance.portfolio);
+  const mKey = monthKey(Date.now());
+  const curIncome = state.finance.incomes.find(i => i.monthKey === mKey);
+  document.getElementById('fin-income').textContent = curIncome ? fmtMoney(curIncome.amount) : '0';
+
+  const portEl = document.getElementById('portfolio-milestones');
+  portEl.innerHTML = state.finance.milestonesPortfolio.map((m,i) => `
+    <div class="milestone ${m.hit ? 'done' : ''}" onclick="toggleMilestone('portfolio',${i})">
+      <div class="milestone-dot">${m.hit ? '✓' : i+1}</div>
+      <div class="milestone-text">
+        <div class="milestone-label">£${fmtMoney(m.amount)} portfolio</div>
+        <div class="milestone-cat">${m.hit && m.hitDate ? 'Hit ' + fmtDate(m.hitDate) : 'Tap to mark hit'}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const incEl = document.getElementById('income-milestones');
+  incEl.innerHTML = state.finance.milestonesIncome.map((m,i) => `
+    <div class="milestone ${m.hit ? 'done' : ''}" onclick="toggleMilestone('income',${i})">
+      <div class="milestone-dot">${m.hit ? '✓' : i+1}</div>
+      <div class="milestone-text">
+        <div class="milestone-label">£${fmtMoney(m.amount)} / month</div>
+        <div class="milestone-cat">${m.hit && m.hitDate ? 'Hit ' + fmtDate(m.hitDate) : 'Tap to mark hit'}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // income history
+  const log = document.getElementById('income-log');
+  if (state.finance.incomes.length === 0) {
+    log.innerHTML = '<div class="empty">No income logged.</div>';
+  } else {
+    log.innerHTML = [...state.finance.incomes].reverse().slice(0,12).map(i => `
+      <div class="log-item">
+        <div class="log-main">
+          <div class="log-date">${i.monthKey}</div>
+          <div class="log-title">£${fmtMoney(i.amount)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ======================= HOME =======================
+function renderHome() {
+  const xp = overallXP();
+  const { level, xpInLevel, xpNeeded } = levelFromXP(xp);
+  document.getElementById('overall-level').textContent = level;
+  document.getElementById('overall-tag').textContent = overallTag(level);
+  document.getElementById('overall-xp-current').textContent = xpInLevel + ' XP';
+  document.getElementById('overall-xp-next').textContent = '→ ' + xpNeeded + ' XP';
+  document.getElementById('overall-bar').style.width = Math.min(100,(xpInLevel/xpNeeded)*100) + '%';
+
+  // overall rank ascent
+  const rankInfo = rankFor('overall', level);
+  document.getElementById('overall-rank-final').textContent = rankInfo.final.name;
+  const finalLevel = RANKS.overall[RANKS.overall.length - 1].min;
+  const pctOfWay = Math.min(100, Math.round((level / finalLevel) * 100));
+  document.getElementById('overall-rank-progress').textContent = pctOfWay + '% of the way';
+
+  const pillars = [
+    { key: 'gym', name: 'Gym', tag: '', page: 'gym', xp: gymXP(), icon: 'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12' },
+    { key: 'bjj', name: 'BJJ', tag: '', page: 'bjj', xp: bjjXP(), icon: 'M3 12h18M12 3v18' },
+    { key: 'weight', name: 'Weight', tag: '', page: 'weight', xp: state.weight.entries.length * 3, icon: 'M4 21l4-12h8l4 12M8 9V5a4 4 0 0 1 8 0v4' },
+    { key: 'career', name: 'Career', tag: '', page: 'career', xp: careerXP(), icon: 'M3 7h18v12H3zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' },
+    { key: 'sales', name: 'Sales', tag: '', page: 'sales', xp: salesXP(), icon: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' },
+    { key: 'finance', name: 'Finance', tag: 'Wealth milestones', page: 'finance', xp: financeXP(), icon: 'M4 4h16v16H4zM8 10v6M12 8v8M16 12v4' },
+    { key: 'legacy', name: 'Legacy', tag: '', page: 'legacy', xp: legacyXP(), icon: 'M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 14.5 7.1 17.2 8 11.7 4 7.8l5.5-.8z' }
+  ];
+
+  // custom tags derived from rank names
+  pillars[0].tag = rankFor('gym', levelFromXP(gymXP()).level).current.name;
+  pillars[1].tag = rankFor('bjj', levelFromXP(bjjXP()).level).current.name;
+  pillars[2].tag = 'Trajectory';
+  pillars[3].tag = rankFor('career', levelFromXP(careerXP()).level).current.name;
+  pillars[4].tag = rankFor('sales', levelFromXP(salesXP()).level).current.name;
+  const legacyDone = (state.legacy.items || []).filter(i => i.done).length;
+  pillars[6].tag = legacyDone + ' of ' + state.legacy.items.length + ' unlocked';
+
+  const grid = document.getElementById('pillars-grid');
+  grid.innerHTML = pillars.map(p => {
+    const { level, xpInLevel, xpNeeded } = levelFromXP(p.xp);
+    const mom = computeMomentum(p.key);
+    let momClass = 'mom-flat', momText = '→';
+    if (mom > 0.15) { momClass = 'mom-up'; momText = '↑'; }
+    else if (mom < -0.15) { momClass = 'mom-down'; momText = '↓'; }
+    const isLegacy = p.key === 'legacy';
+    return `
+      <button class="pillar-card" onclick="goToPage('${p.page}')">
+        <div class="pillar-icon">
+          <svg viewBox="0 0 24 24"><path d="${p.icon}"/></svg>
+        </div>
+        <div class="pillar-body">
+          <div class="pillar-name">
+            <span>${p.name}</span>
+            <span class="pillar-level">${isLegacy ? legacyDone + '/' + state.legacy.items.length : 'LVL ' + level} <span class="pillar-momentum ${momClass}">${momText}</span></span>
+          </div>
+          <div class="pillar-tag">${p.tag}</div>
+          <div class="pillar-bar">
+            <div class="pillar-bar-fill" style="width:${isLegacy ? (state.legacy.items.length ? (legacyDone/state.legacy.items.length)*100 : 0) : Math.min(100,(xpInLevel/xpNeeded)*100)}%"></div>
+          </div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('home-week-score').textContent = computeWeekScore();
+  const ws = weekStart();
+  let activity = 0;
+  activity += state.gym.sessions.filter(s => new Date(s.date) >= ws).length;
+  activity += state.bjj.sessions.filter(s => new Date(s.date) >= ws).length;
+  activity += state.career.meetings.filter(m => new Date(m.date) >= ws).length;
+  activity += state.sales.closes.filter(c => new Date(c.date) >= ws).length;
+  activity += state.weight.entries.filter(e => new Date(e.date) >= ws).length;
+  document.getElementById('home-week-activity').textContent = activity;
+}
+
+// ======================= MOMENTUM =======================
+function computeMomentum(key) {
+  const now = Date.now();
+  const week1 = now - 7*86400000;
+  const week2 = now - 14*86400000;
+  let recent = 0, prev = 0;
+  const count = (arr, dateKey='date') => {
+    recent = arr.filter(x => x[dateKey] > week1).length;
+    prev = arr.filter(x => x[dateKey] > week2 && x[dateKey] <= week1).length;
+  };
+  if (key === 'gym') count(state.gym.sessions);
+  else if (key === 'bjj') count(state.bjj.sessions);
+  else if (key === 'weight') count(state.weight.entries);
+  else if (key === 'career') count(state.career.meetings);
+  else if (key === 'sales') count(state.sales.closes);
+  else if (key === 'finance') {
+    const all = [...state.finance.incomes.map(i=>({date:i.date})), ...state.finance.portfolioHistory];
+    recent = all.filter(x => x.date > week1).length;
+    prev = all.filter(x => x.date > week2 && x.date <= week1).length;
+  }
+  if (recent === 0 && prev === 0) return 0;
+  if (prev === 0) return 1;
+  return (recent - prev) / Math.max(1, prev);
+}
+
+// ======================= WEEKLY SCORE =======================
+function computeWeekScore() {
+  const ws = weekStart();
+  const parts = {
+    gym: Math.min(25, state.gym.sessions.filter(s => new Date(s.date) >= ws).length * 5),
+    bjj: Math.min(15, state.bjj.sessions.filter(s => new Date(s.date) >= ws).length * 7.5),
+    weight: state.weight.entries.filter(e => new Date(e.date) >= ws).length > 0 ? 10 : 0,
+    career: Math.min(20, state.career.meetings.filter(m => new Date(m.date) >= ws).length * 5),
+    sales: Math.min(20, state.sales.closes.filter(c => new Date(c.date) >= ws).length * 20),
+    finance: (state.finance.portfolioHistory.some(h => h.date >= ws.getTime()) || state.finance.incomes.some(i => i.date >= ws.getTime())) ? 10 : 0
+  };
+  return Math.round(parts.gym + parts.bjj + parts.weight + parts.career + parts.sales + parts.finance);
+}
+
+function weekScoreParts() {
+  const ws = weekStart();
+  return [
+    { name: 'Gym', earned: Math.min(25, state.gym.sessions.filter(s => new Date(s.date) >= ws).length * 5), max: 25 },
+    { name: 'BJJ', earned: Math.min(15, state.bjj.sessions.filter(s => new Date(s.date) >= ws).length * 7.5), max: 15 },
+    { name: 'Weight', earned: state.weight.entries.filter(e => new Date(e.date) >= ws).length > 0 ? 10 : 0, max: 10 },
+    { name: 'Career', earned: Math.min(20, state.career.meetings.filter(m => new Date(m.date) >= ws).length * 5), max: 20 },
+    { name: 'Sales', earned: Math.min(20, state.sales.closes.filter(c => new Date(c.date) >= ws).length * 20), max: 20 },
+    { name: 'Finance', earned: (state.finance.portfolioHistory.some(h => h.date >= ws.getTime()) || state.finance.incomes.some(i => i.date >= ws.getTime())) ? 10 : 0, max: 10 }
+  ];
+}
+
+// ======================= REVIEW PAGE =======================
+function renderReview() {
+  const score = computeWeekScore();
+  const scoreEl = document.getElementById('week-score-n');
+  scoreEl.textContent = score;
+  scoreEl.className = 'week-score-n ' + (score >= 70 ? 'high' : score >= 40 ? 'mid' : 'low');
+
+  // distribution
+  const parts = weekScoreParts();
+  const distEl = document.getElementById('dist-rows');
+  distEl.innerHTML = parts.map(p => `
+    <div class="dist-row">
+      <div class="dist-name">${p.name}</div>
+      <div class="dist-bar-wrap"><div class="dist-bar-fill" style="width:${(p.earned/p.max)*100}%;background:${p.earned/p.max >= 0.7 ? 'var(--accent)' : p.earned/p.max >= 0.3 ? 'var(--gold)' : 'var(--red)'}"></div></div>
+      <div class="dist-val">${Math.round(p.earned)}/${p.max}</div>
+    </div>
+  `).join('');
+
+  // momentum
+  const momEl = document.getElementById('momentum-rows');
+  const momKeys = [
+    {k:'gym',name:'Gym'},{k:'bjj',name:'BJJ'},{k:'weight',name:'Weight'},
+    {k:'career',name:'Career'},{k:'sales',name:'Sales'},{k:'finance',name:'Finance'}
+  ];
+  momEl.innerHTML = momKeys.map(m => {
+    const v = computeMomentum(m.k);
+    let cls = 'mom-flat', txt = 'Steady', arrow = '→';
+    if (v > 0.15) { cls = 'mom-up'; txt = 'Rising'; arrow = '↑'; }
+    else if (v < -0.15) { cls = 'mom-down'; txt = 'Drifting'; arrow = '↓'; }
+    return `
+      <div class="dist-row">
+        <div class="dist-name">${m.name}</div>
+        <div class="dist-bar-wrap" style="background:transparent;display:flex;align-items:center">
+          <span class="pillar-momentum ${cls}">${arrow} ${txt}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // feed
+  const feedEl = document.getElementById('feed-list');
+  if (state.feed.length === 0) {
+    feedEl.innerHTML = '<div class="empty">Your milestones will appear here as you log.</div>';
+  } else {
+    feedEl.innerHTML = [...state.feed].reverse().slice(0,20).map(f => `
+      <div class="feed-item">
+        <div class="feed-marker"></div>
+        <div class="feed-body">
+          <div class="feed-date">${fmtFullDate(f.date)}</div>
+          <div class="feed-title">${escapeHtml(f.title)}</div>
+          <div class="feed-sub">${escapeHtml(f.sub)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('review-week-num').textContent = weekKey();
+}
+
+function addFeed(title, sub) {
+  state.feed.push({ date: Date.now(), title, sub });
+  if (state.feed.length > 200) state.feed = state.feed.slice(-200);
+}
+
+// ======================= AI WEEKLY REVIEW =======================
+async function ensureWeeklyReview() {
+  const wk = weekKey();
+  const reviewText = document.getElementById('review-text');
+  const metaLeft = document.getElementById('review-meta-left');
+
+  if (state.review.cacheWeek === wk && state.review.cache) {
+    reviewText.innerHTML = state.review.cache;
+    metaLeft.textContent = 'Generated ' + fmtFullDate(state.review.cacheDate || Date.now());
+    return;
+  }
+
+  const summary = buildDataSummary();
+  if (!summary.hasData) {
+    reviewText.innerHTML = '<span class="ai-loading">Log a few sessions, meetings, or numbers this week. Once there\'s signal, I\'ll write you an honest read.</span>';
+    metaLeft.textContent = 'Awaiting data';
+    return;
+  }
+
+  reviewText.innerHTML = '<span class="ai-loading">Reading your week...</span>';
+  metaLeft.textContent = 'Generating...';
+
+  try {
+    const review = await generateReview(summary);
+    state.review.cache = review;
+    state.review.cacheWeek = wk;
+    state.review.cacheDate = Date.now();
+    saveState();
+    reviewText.innerHTML = review;
+    metaLeft.textContent = 'Generated ' + fmtFullDate(Date.now());
+  } catch (e) {
+    reviewText.innerHTML = '<span class="ai-loading">Couldn\'t generate this week — tap regenerate to retry.</span>';
+    metaLeft.textContent = 'Error';
+  }
+}
+
+function regenReview() {
+  state.review.cache = null;
+  state.review.cacheWeek = null;
+  saveState();
+  ensureWeeklyReview();
+}
+
+function buildDataSummary() {
+  const ws = weekStart();
+  const prevWs = new Date(ws); prevWs.setDate(prevWs.getDate() - 7);
+  const gymWeek = state.gym.sessions.filter(s => new Date(s.date) >= ws).length;
+  const gymPrev = state.gym.sessions.filter(s => { const d = new Date(s.date); return d >= prevWs && d < ws; }).length;
+  const bjjWeek = state.bjj.sessions.filter(s => new Date(s.date) >= ws).length;
+  const bjjPrev = state.bjj.sessions.filter(s => { const d = new Date(s.date); return d >= prevWs && d < ws; }).length;
+  const meetWeek = state.career.meetings.filter(m => new Date(m.date) >= ws).length;
+  const meetPrev = state.career.meetings.filter(m => { const d = new Date(m.date); return d >= prevWs && d < ws; }).length;
+  const mKey = monthKey(Date.now());
+  const meetMonth = state.career.meetings.filter(m => monthKey(m.date) === mKey).length;
+  const closesWeek = state.sales.closes.filter(c => new Date(c.date) >= ws);
+  const closesPrev = state.sales.closes.filter(c => { const d = new Date(c.date); return d >= prevWs && d < ws; });
+  const cashWeek = closesWeek.reduce((s,c)=>s+c.cash,0);
+  const earnWeek = closesWeek.reduce((s,c)=>s+c.earnings,0);
+  const weightEntries = state.weight.entries.filter(e => new Date(e.date) >= ws);
+  const weights = [...state.weight.entries].sort((a,b)=>a.date-b.date);
+  const weightTrend = weights.length >= 2 ? (weights[weights.length-1].value - weights[0].value).toFixed(1) : null;
+  const currentWeight = weights.length ? weights[weights.length-1].value : null;
+
+  // muscle balance
+  const cutoff = Date.now() - 14*86400000;
+  const muscleCounts = {chest:0,back:0,legs:0,shoulders:0,arms:0,core:0};
+  state.gym.sessions.filter(s => s.date > cutoff).forEach(s => s.muscles.forEach(m => { if (muscleCounts[m] !== undefined) muscleCounts[m]++; }));
+  const weakestMuscle = Object.entries(muscleCounts).sort((a,b)=>a[1]-b[1])[0];
+  const strongestMuscle = Object.entries(muscleCounts).sort((a,b)=>b[1]-a[1])[0];
+
+  const hasData = gymWeek + bjjWeek + meetWeek + closesWeek.length + weightEntries.length > 0;
+
+  return {
+    hasData,
+    weekKey: weekKey(),
+    gym: { week: gymWeek, prev: gymPrev, target: 5 },
+    bjj: { week: bjjWeek, prev: bjjPrev, target: 2 },
+    career: { week: meetWeek, prev: meetPrev, month: meetMonth, target: 10, bonus: 15 },
+    sales: { closes: closesWeek.length, prevCloses: closesPrev.length, cash: cashWeek, earnings: earnWeek },
+    weight: { logged: weightEntries.length, current: currentWeight, trendKg: weightTrend, target: state.weight.target },
+    muscleBalance: { weakest: weakestMuscle, strongest: strongestMuscle, counts: muscleCounts },
+    score: computeWeekScore()
+  };
+}
+
+async function generateReview(s) {
+  // Local review generator — runs entirely on device, no API needed.
+  // Reads the data summary and constructs an honest, specific paragraph.
+
+  const strengths = [];
+  const drifts = [];
+  const neutrals = [];
+
+  // ---- Analyze each pillar ----
+
+  // Gym
+  if (s.gym.week >= s.gym.target) {
+    strengths.push({
+      area: 'gym',
+      weight: 3,
+      text: `You hit the gym <em>${s.gym.week} times</em> this week — target met cleanly`
+    });
+  } else if (s.gym.week >= s.gym.target - 1) {
+    neutrals.push({
+      area: 'gym',
+      weight: 1,
+      text: `Gym was close to target at ${s.gym.week}/${s.gym.target}`
+    });
+  } else if (s.gym.week > 0) {
+    drifts.push({
+      area: 'gym',
+      weight: 2,
+      text: `only <em>${s.gym.week} gym session${s.gym.week === 1 ? '' : 's'}</em> against a target of ${s.gym.target}`
+    });
+  } else {
+    drifts.push({
+      area: 'gym',
+      weight: 4,
+      text: `<em>zero gym sessions</em> this week`
+    });
+  }
+
+  // Gym momentum
+  if (s.gym.week > s.gym.prev && s.gym.prev > 0) {
+    strengths.push({ area: 'gym', weight: 1, text: `gym volume climbing from last week's ${s.gym.prev}` });
+  } else if (s.gym.week < s.gym.prev && s.gym.prev >= s.gym.target) {
+    drifts.push({ area: 'gym', weight: 2, text: `gym dropped from ${s.gym.prev} last week to ${s.gym.week}` });
+  }
+
+  // BJJ
+  if (s.bjj.week >= s.bjj.target) {
+    strengths.push({ area: 'bjj', weight: 3, text: `<em>${s.bjj.week} sessions on the mat</em> — BJJ target hit` });
+  } else if (s.bjj.week > 0) {
+    neutrals.push({ area: 'bjj', weight: 1, text: `${s.bjj.week} BJJ session${s.bjj.week === 1 ? '' : 's'} this week` });
+  } else if (s.bjj.prev > 0) {
+    drifts.push({ area: 'bjj', weight: 2, text: `BJJ went dark this week after ${s.bjj.prev} last week` });
+  }
+
+  // Career / meetings
+  if (s.career.month >= s.career.bonus) {
+    strengths.push({ area: 'career', weight: 4, text: `<em>${s.career.month} meetings booked</em> this month — bonus territory` });
+  } else if (s.career.month >= s.career.target) {
+    strengths.push({ area: 'career', weight: 3, text: `<em>${s.career.month} meetings</em> this month — target cleared, ${s.career.bonus - s.career.month} from bonus` });
+  } else if (s.career.week >= 3) {
+    strengths.push({ area: 'career', weight: 2, text: `${s.career.week} meetings booked this week — strong pace at work` });
+  } else if (s.career.month > 0) {
+    neutrals.push({ area: 'career', weight: 1, text: `${s.career.month} meetings this month, ${s.career.target - s.career.month} to target` });
+  }
+
+  // Sales
+  if (s.sales.closes > 0) {
+    strengths.push({
+      area: 'sales',
+      weight: 3,
+      text: `<em>${s.sales.closes} close${s.sales.closes === 1 ? '' : 's'}</em> bringing in £${Math.round(s.sales.cash)} cash and £${Math.round(s.sales.earnings)} for you`
+    });
+  } else if (s.sales.prevCloses > 0) {
+    drifts.push({ area: 'sales', weight: 2, text: `no sales closes this week after ${s.sales.prevCloses} last week` });
+  }
+
+  // Weight
+  if (s.weight.logged >= 3) {
+    strengths.push({ area: 'weight', weight: 1, text: `weight logged ${s.weight.logged} times — good tracking discipline` });
+  } else if (s.weight.logged === 0 && s.weight.target) {
+    drifts.push({ area: 'weight', weight: 1, text: `no weight check-ins this week` });
+  }
+
+  // Muscle balance insight
+  if (s.muscleBalance.strongest[1] >= 3 && s.muscleBalance.weakest[1] === 0) {
+    drifts.push({
+      area: 'gym',
+      weight: 2,
+      text: `<em>${s.muscleBalance.weakest[0]} hasn't been hit</em> in two weeks while ${s.muscleBalance.strongest[0]} has seen ${s.muscleBalance.strongest[1]} sessions`
+    });
+  } else if (s.muscleBalance.strongest[1] - s.muscleBalance.weakest[1] >= 3) {
+    drifts.push({
+      area: 'gym',
+      weight: 1,
+      text: `muscle split is lopsided — ${s.muscleBalance.strongest[0]} ahead of ${s.muscleBalance.weakest[0]} by a wide margin`
+    });
+  }
+
+  // ---- Score-level framing ----
+  let opener, closerFocus;
+  if (s.score >= 75) {
+    opener = 'Dominant week.';
+  } else if (s.score >= 55) {
+    opener = 'Solid week with a clear edge.';
+  } else if (s.score >= 35) {
+    opener = 'Mixed week.';
+  } else if (s.score > 10) {
+    opener = 'Quiet week.';
+  } else {
+    opener = 'Light week on the logs.';
+  }
+
+  // ---- Pick the highest-signal items ----
+  strengths.sort((a,b) => b.weight - a.weight);
+  drifts.sort((a,b) => b.weight - a.weight);
+
+  const topStrengths = strengths.slice(0, 2);
+  const topDrifts = drifts.slice(0, 2);
+
+  // ---- Build the paragraph ----
+  let paragraph = opener + ' ';
+
+  if (topStrengths.length > 0) {
+    const strengthPhrases = topStrengths.map(x => x.text);
+    if (strengthPhrases.length === 1) {
+      paragraph += strengthPhrases[0] + '. ';
+    } else {
+      paragraph += strengthPhrases[0] + ', and ' + strengthPhrases[1].toLowerCase() + '. ';
+    }
+  } else if (s.score <= 20) {
+    paragraph += 'Not much signal across the pillars — the logs are thin. ';
+  }
+
+  if (topDrifts.length > 0) {
+    const driftIntro = topStrengths.length > 0 ? 'On the other side, ' : 'The gap: ';
+    const driftPhrases = topDrifts.map(x => x.text);
+    if (driftPhrases.length === 1) {
+      paragraph += driftIntro + driftPhrases[0] + '. ';
+    } else {
+      paragraph += driftIntro + driftPhrases[0] + ', and ' + driftPhrases[1].toLowerCase() + '. ';
+    }
+  }
+
+  // ---- Focus for next week ----
+  // Pick the highest-weight drift area, or if none, reinforce a strength
+  let focusArea = topDrifts[0]?.area || topStrengths[0]?.area || 'gym';
+  const focusMap = {
+    gym: `<em>Focus next week:</em> get the gym count back on rhythm — four sessions with balanced muscle coverage.`,
+    bjj: `<em>Focus next week:</em> protect your two mat sessions — they're non-negotiable.`,
+    career: s.career.month < s.career.target
+      ? `<em>Focus next week:</em> push meetings — you need ${s.career.target - s.career.month} more to hit target this month.`
+      : `<em>Focus next week:</em> keep the meeting pace going — bonus is within reach.`,
+    sales: `<em>Focus next week:</em> one close. Just one. Build the rhythm back.`,
+    weight: `<em>Focus next week:</em> two weight check-ins, same time of day.`
+  };
+  paragraph += focusMap[focusArea] || focusMap.gym;
+
+  // Simulate async (brief delay feels more natural than instant)
+  await new Promise(r => setTimeout(r, 400));
+
+  return paragraph;
+}
+
+// ======================= LINE CHART =======================
+function drawLineChart(points, unit, targetLine, isMoney) {
+  if (!points || points.length < 2) return '<div class="empty">Not enough data.</div>';
+  const W = 600, H = 180, PL = 40, PR = 12, PT = 16, PB = 26;
+  const minX = points[0].x, maxX = points[points.length-1].x;
+  const ys = points.map(p => p.y);
+  let minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (targetLine != null) { minY = Math.min(minY, targetLine); maxY = Math.max(maxY, targetLine); }
+  const pad = (maxY - minY) * 0.15 || maxY * 0.1 || 1;
+  minY -= pad; maxY += pad;
+  const xScale = x => PL + ((x - minX) / (maxX - minX || 1)) * (W - PL - PR);
+  const yScale = y => PT + (1 - (y - minY) / (maxY - minY || 1)) * (H - PT - PB);
+
+  const linePath = points.map((p,i) => (i===0?'M':'L') + xScale(p.x) + ',' + yScale(p.y)).join(' ');
+  const areaPath = linePath + ' L' + xScale(points[points.length-1].x) + ',' + (H-PB) + ' L' + xScale(points[0].x) + ',' + (H-PB) + ' Z';
+
+  const yTicks = 3;
+  const yGrid = [];
+  for (let i = 0; i <= yTicks; i++) {
+    const y = minY + (maxY-minY)*(i/yTicks);
+    const ypos = yScale(y);
+    const label = isMoney ? '£' + fmtMoney(y) : y.toFixed(1);
+    yGrid.push(`<line class="chart-grid" x1="${PL}" y1="${ypos}" x2="${W-PR}" y2="${ypos}"/>`);
+    yGrid.push(`<text class="chart-label" x="${PL-6}" y="${ypos+3}" text-anchor="end">${label}</text>`);
+  }
+
+  let targetMark = '';
+  if (targetLine != null) {
+    const ty = yScale(targetLine);
+    targetMark = `<line x1="${PL}" y1="${ty}" x2="${W-PR}" y2="${ty}" stroke="var(--gold)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text class="chart-label" x="${W-PR-4}" y="${ty-5}" text-anchor="end" fill="var(--gold)">TARGET ${targetLine}${unit}</text>`;
+  }
+
+  const dots = points.map(p => `<circle class="chart-dot" cx="${xScale(p.x)}" cy="${yScale(p.y)}" r="3"/>`).join('');
+
+  // x labels first + last
+  const first = new Date(points[0].x);
+  const last = new Date(points[points.length-1].x);
+  const fmt = d => (d.getMonth()+1) + '/' + String(d.getFullYear()).slice(-2);
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="chartgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${yGrid.join('')}
+    <path class="chart-area" d="${areaPath}"/>
+    <path class="chart-line" d="${linePath}"/>
+    ${targetMark}
+    ${dots}
+    <text class="chart-label" x="${PL}" y="${H-8}">${fmt(first)}</text>
+    <text class="chart-label" x="${W-PR}" y="${H-8}" text-anchor="end">${fmt(last)}</text>
+  </svg>`;
+}
+
+// ======================= UTILS =======================
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'zoh-os-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetData() {
+  if (!confirm('Reset ALL data? This cannot be undone.')) return;
+  state = deepCopy(DEFAULT_STATE);
+  saveState();
+  render();
+  toast('Reset complete');
+}
+
+// ======================= RENDER + INIT =======================
+function render() {
+  renderHome();
+  renderGym();
+  renderBJJ();
+  renderWeight();
+  renderCareer();
+  renderSales();
+  renderFinance();
+  renderLegacy();
+  renderReview();
+}
+
+function initDate() {
+  const d = new Date();
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('today-date').textContent = days[d.getDay()] + ' · ' + d.getDate() + ' ' + months[d.getMonth()] + ' · ' + d.getFullYear();
+}
+
+initDate();
+render();
+</script>
+</body>
+</html>
