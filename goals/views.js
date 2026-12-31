@@ -72,7 +72,7 @@ function QuarterShelf() {
 function Home() {
   const majors = goalsOf('major'), m = thisMonth(), w = M.monday(today()), set = setting(), rest = [['accessory', 'Accessory goals'], ['other', 'Other goals']];
   return html`<section class="hero" aria-label="Major goals"><div class="hello"><h1>${set.motto || `Your ${M.YEAR} goals`}</h1>${set.vision && html`<p>${set.vision}</p>`}</div>
-      ${majors.length > 0 ? html`<div class="vessels">${majors.map(g => html`<${Vessel} key=${g.id} g=${g}/>`)}</div>` : html`<div class="sheet first"><h2>Name your first major goal</h2><p>Each one gets its own vessel to fill.</p><${AddGoal} tier="major"/><p>Already have a backup file?</p><${Btn} onClick=${pickBackup}>Import a backup</${Btn}></div>`}</section>
+      ${majors.length > 0 ? html`<div class="vessels">${majors.map(g => html`<${Vessel} key=${g.id} g=${g}/>`)}</div>` : html`<div class="sheet first"><h2>Name your first major goal</h2><p>Each one gets its own vessel to fill.</p><${AddGoal} tier="major"/><p>Already have your goals somewhere?</p><div class="step"><${Btn} onClick=${openSync}>Sync from another device</${Btn}><${Btn} onClick=${pickBackup}>Import a backup</${Btn}></div></div>`}</section>
     ${majors.length > 0 && html`<${QuarterShelf}/>`}
     <div class="split"><section class="sheet lead" aria-label=${M.monthName(m)}><${MonthHead} m=${m} link=${true}/><${MonthGoals} m=${m}/></section>
       <aside class="side"><${Week} w=${w}/><${Week} w=${M.addDays(w, 7)} pull=${!weekItems(M.addDays(w, 7)).length}/><${Now}/></aside><${Year}/></div>
@@ -343,6 +343,7 @@ function Year() {
 /* ---------- frame ---------- */
 const NAV = [['home', 'Home'], ['quarters', 'Quarters'], ['months', 'Months'], ['weeks', 'Weeks'], ['actions', 'Actions'], ['notes', 'Notes']];
 const STATUS = { loading: 'Loading', slow: 'Still loading', saved: 'Saved', saving: 'Saving', retrying: 'Not saved yet, trying again', lost: 'Not saving', none: 'Not connected' };
+const SYNCED = { off: 'Saved', syncing: 'Syncing', synced: 'Synced', offline: 'Offline, syncs later', stopped: 'Not syncing' };
 /* bring in a backup file: every goal, log and note in it is saved here under the same id */
 const PARTS = ['app', 'goals', 'quarter_targets', 'month_goals', 'week_items', 'actions', 'trackers', 'notes'];
 function pickBackup() {
@@ -365,6 +366,19 @@ async function backup() {
     await files.save({ filename: `${M.YEAR}-goals-backup-${today()}.json`, data: JSON.stringify(S.everything(), null, 2) });
     say('Backup saved');
   } catch { say('Backup not saved'); }
+}
+const REPO_URL = `https://github.com/new?name=${Sync.repo}&visibility=private&description=My+goals+data`;
+const KEY_URL = 'https://github.com/settings/personal-access-tokens/new?name=2027+goals&description=Syncs+my+goals+dashboard&expires_in=366&contents=write';
+const openSync = () => { ui.menu = false; ui.sheet = 'sync'; draw(); };
+function SyncSheet() {
+  const box = useRef(), [wrong, setWrong] = useState(''), [busy, setBusy] = useState(false), shut = () => { ui.sheet = null; draw(); }, on = Sync.state !== 'off', stopped = Sync.state === 'stopped';
+  const join = async e => { e.preventDefault(); const key = box.current.querySelector('#sync-key').value; if (!key.trim() || busy) return; setBusy(true); setWrong(''); const no = await Sync.connect(key); setBusy(false); if (no) setWrong(no); else { shut(); say(`Synced, ${plural(S.list('goals').length, 'goal')} on this device`); } };
+  return html`<div class="veil" onClick=${e => e.target === e.currentTarget && shut()} onKeyDown=${e => e.key === 'Escape' && shut()}><div class="sheet dialog syncer" role="dialog" aria-modal="true" aria-label="Sync my devices" ref=${box}><h2>Sync my devices</h2>
+    ${on && !stopped ? html`<p>${Sync.state === 'offline' ? "This device can't reach GitHub right now. Keep logging: it all syncs when you're back online." : 'This device is synced. Changes reach your other devices within about 10 seconds while they have this open.'}</p><div class="step"><${Btn} kind="solid" onClick=${shut}>Done</${Btn}><${Btn} onClick=${() => { Sync.leave(); shut(); say('This device no longer syncs. Your goals are still on it.'); }}>Stop syncing this device</${Btn}></div>`
+    : html`${stopped ? html`<p>GitHub is refusing this device's key. It may have expired. Make a new one and paste it here.</p>` : html`<p>Your goals are kept in a private repository on your GitHub. Only you can open it.</p>`}
+      <ol>${!stopped && html`<li><a href=${REPO_URL} target="_blank" rel="noopener">Create the private repository</a>. The form is filled in, so just press Create. Do this once, not on each device.</li>`}
+        <li><a href=${KEY_URL} target="_blank" rel="noopener">Make a key</a>. Choose “Only select repositories”, pick ${Sync.repo}, then press Generate token and copy it.</li><li>Paste the key here.</li></ol>
+      <form onSubmit=${join}><input class="who" type="text" name="username" autocomplete="username" value="2027 goals" tabindex="-1" aria-hidden="true" readonly/><label>Key<input id="sync-key" type="password" name="password" autocomplete="current-password" placeholder="github_pat_…"/></label>${wrong && html`<p class="wrong" role="alert">${wrong}</p>`}<div class="step"><button type="submit" class="btn solid">${busy ? 'Connecting' : 'Connect this device'}</button><${Btn} onClick=${shut}>Not now</${Btn}></div></form>`}</div></div>`;
 }
 function Sheet() {
   const box = useRef(), shut = () => { ui.sheet = null; draw(); };
@@ -389,9 +403,9 @@ function Bar() {
   }, [at]);
   return html`<header class="bar" ref=${top}><a class="logo" href="#home" aria-label="Home">${M.YEAR}</a>
     <nav ref=${nav} class="tabs" aria-label="Sections">${lens && html`<i class="lens" style=${`width:${lens.w}px;transform:translateX(${lens.x}px)`}></i>`}${NAV.map(([id, name]) => html`<a key=${id} href=${`#${id}`} aria-current=${at === id ? 'page' : null}><${Icon} n=${id} s=${22}/><span>${name}</span></a>`)}</nav>
-    <div class="tools"><span class=${`saved ${st}`} role="status">${S.lost ? 'One change could not be saved' : STATUS[st]}</span>
+    <div class="tools"><span class=${`saved ${st === 'saved' && Sync.state === 'offline' ? 'slow' : st}`} role="status">${S.lost ? 'One change could not be saved' : st === 'saved' ? SYNCED[Sync.state] : STATUS[st]}</span>
       <button type="button" class="round" aria-label="Menu" aria-expanded=${ui.menu} onClick=${() => { ui.menu = !ui.menu; draw(); }}><${Icon} n="dots"/></button></div>
-    ${ui.menu && html`<div class="sheet menu"><button type="button" onClick=${() => { ui.menu = false; ui.sheet = 'how'; draw(); }}>How it works</button><button type="button" onClick=${() => { ui.menu = false; ui.sheet = 'words'; draw(); }}>Edit headline</button><button type="button" onClick=${backup}>Download a backup</button><button type="button" onClick=${pickBackup}>Import a backup</button></div>`}</header>`;
+    ${ui.menu && html`<div class="sheet menu"><button type="button" onClick=${openSync}>${Sync.state === 'off' ? 'Sync my devices' : 'Sync'}</button><button type="button" onClick=${() => { ui.menu = false; ui.sheet = 'how'; draw(); }}>How it works</button><button type="button" onClick=${() => { ui.menu = false; ui.sheet = 'words'; draw(); }}>Edit headline</button><button type="button" onClick=${backup}>Download a backup</button><button type="button" onClick=${pickBackup}>Import a backup</button></div>`}</header>`;
 }
 /* the light in the room comes through the vessels: the fuller they are, the more colour there is */
 function lightRoom() {
@@ -405,10 +419,11 @@ function App() {
     ${st === 'none' && html`<p class="notice">Your goals can't load. Reload the page.</p>`}
     ${st === 'slow' && html`<p class="notice">Your saved goals are taking a while to arrive. Check your connection and leave this page open.</p>`}
     ${st === 'lost' && html`<p class="notice">This page has lost its connection to your saved goals. Reload it before you change anything else.</p>`}
+    ${Sync.state === 'stopped' && html`<p class="notice">This device has stopped syncing. Your changes are still saved here. <button type="button" class="link" onClick=${openSync}>Fix it</button></p>`}
     <main key=${r} class=${`v-${r.split('-')[0]}`}>${!S.loaded() && st !== 'none' ? html`<section class="hero wait" aria-busy="true"><div class="hello"><h1>Loading your goals</h1></div><div class="vessels">${[0, 1, 2].map(i => html`<div key=${i} class="vessel"><span class="chamber"></span><span class="foot"></span><i class="shine"></i></div>`)}</div></section>`
       : g ? html`<${GoalPage} g=${g}/>` : View ? html`<${View}/>` : html`<${Home}/>`}</main>
     ${ui.toast && html`<div class="toast" role="status"><span>${ui.toast.text}</span>${ui.toast.undo && html`<button type="button" onClick=${() => { ui.toast.undo(); ui.toast = null; draw(); }}>Undo</button>`}</div>`}
-    ${(ui.sheet === 'how' || ui.sheet === 'words') && html`<${Sheet}/>`}`;
+    ${(ui.sheet === 'how' || ui.sheet === 'words') && html`<${Sheet}/>`}${ui.sheet === 'sync' && html`<${SyncSheet}/>`}`;
 }
 
 /* ---------- start ---------- */
@@ -432,6 +447,6 @@ function begin(kept) {
   let rest; const stir = () => { clearTimeout(rest); document.documentElement.classList.remove('still'); rest = setTimeout(() => document.documentElement.classList.add('still'), 12000); };
   for (const e of ['pointermove', 'pointerdown', 'keydown', 'scroll']) addEventListener(e, stir, { passive: true }); stir();
   routeNow();
-  S.start(draw);
+  S.start(draw).then(() => Sync.start(LocalData, draw));
 }
 Cloud.ready(() => begin());

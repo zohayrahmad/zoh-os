@@ -235,3 +235,7 @@ a.vessel{transition:transform .45s var(--spring)}a.vessel:hover{transform:transl
 @media (prefers-reduced-transparency:reduce){.sheet::before,.tabs,.logo,.tools{background:var(--flat);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sheet::before,.tabs,.logo,.tools{background:var(--flat)}}
 
+
+/* sync */
+.syncer ol{margin:0;padding:0 0 0 22px;display:grid;gap:10px}.syncer a,.link{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:560}.syncer form{display:grid;gap:14px}.syncer .who{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px;padding:0}.syncer .wrong{color:light-dark(#a81e0c,#ffb39f)}
+.veil .dialog::before{background:var(--flat);-webkit-backdrop-filter:none;backdrop-filter:none}.syncer form{width:100%}

@@ -1,4 +1,4 @@
-/* Saves everything in this browser, on this device. Gives store.js the small database interface it expects. */
+/* Saves everything in this browser. sync.js then shares it with your other devices. Gives store.js the small database interface it expects. */
 (() => {
   const KEY = 'goals-2027-data', subs = new Set();
   const read = () => JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -11,7 +11,7 @@
     const i = path.indexOf('/'), c = path.slice(0, i), id = path.slice(i + 1), next = read();   // read again so two open tabs never overwrite each other
     next[c] ||= {}; fn(next[c], id);
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { throw { code: 'unavailable', message: 'This device is out of space' }; }
-    all = next; tell(c);
+    all = next; tell(c); Sync.soon();
   }
   const db = {
     doc: path => ({
@@ -30,6 +30,7 @@
   try { all = read(); } catch { all = {}; }
   addEventListener('storage', e => { if (e.key === KEY) { try { all = read(); tell(); } catch {} } });
   navigator.storage?.persist?.().catch(() => {});
+  globalThis.LocalData = { read, replace(next) { localStorage.setItem(KEY, JSON.stringify(next)); all = next; tell(); } };
   globalThis.Cloud = { ready: begin => begin(), use: async n => (n === 'db' ? db : n === 'downloads' ? downloads : null) };
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
