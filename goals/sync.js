@@ -38,16 +38,20 @@
   async function round(link) {
     const at = `/repos/${link.owner}/${REPO}/contents/${FILE}`;
     for (let n = 0; n < 5; n++) {
-      const found = await call(link.key, at), old = get(BASE), far = found ? open(found.content) : { rev: 0, data: {} };
+      const found = await call(link.key, at); let old = get(BASE); const far = found ? open(found.content) : { rev: 0, data: {} };
       if (!get(LINK)) return;                                             // disconnected meanwhile
-      if (old && !found) throw { why: 'gone' };
+      if (old && !found) {                                                // nothing saved there yet, or the file or repository was deleted and made again
+        if (old.rev && n < 3) { await new Promise(z => setTimeout(z, 1500)); continue; }
+        if (!await call(link.key, `/repos/${link.owner}/${REPO}`)) throw { why: 'gone' };
+        old = null;                                                       // start it again from what this device has
+      }
       if (old && far.rev < old.rev) { await new Promise(z => setTimeout(z, 1500)); continue; }   // GitHub briefly served an older copy
       const mine = data.read(), both = old ? blend(old.data, mine, far.data) : blend({}, far.data, mine);   // joining for the first time: what is already synced wins
       if (!eq(both, mine)) data.replace(both);
       if (eq(both, far.data)) { if (!old || old.rev !== far.rev) put(BASE, { rev: far.rev, data: both }); return; }
       const next = { rev: far.rev + 1, data: both };
       try {
-        if (!await call(link.key, at, { message: 'Update goals', content: pack(next), sha: found?.sha })) throw { why: 'gone' };
+        if (!await call(link.key, at, { message: 'Update goals', content: pack(next), sha: found?.sha })) throw { why: 'rights' };
         put(BASE, next); return;
       } catch (e) { if (e.why !== 'clash') throw e; await new Promise(z => setTimeout(z, 300 + Math.random() * 900)); }   // another device saved first: take its version in and try again
     }
@@ -79,7 +83,7 @@
       if (!repo.private) return `${REPO} is public, so anyone could read your goals. Make it private on GitHub first.`;
       const before = get(LINK); if (!before || before.owner !== me.login) localStorage.removeItem(BASE);
       put(LINK, { key, owner: me.login });
-      try { await round(get(LINK)); } catch (e) { localStorage.removeItem(LINK); throw e; }
+      try { await round(get(LINK)); } catch (e) { if (before) put(LINK, before); else { localStorage.removeItem(LINK); mark('off'); } throw e; }
       Sync.last = Date.now(); mark('synced'); run();
     } catch (e) { return SAY[e?.why] || SAY.offline; }
   };
