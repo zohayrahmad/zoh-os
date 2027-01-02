@@ -15,7 +15,7 @@ const byOrder = (a, b) => (a.order || 0) - (b.order || 0) || (a.id < b.id ? -1 :
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 
 const TIERS = ['major', 'accessory', 'other'];
-const DYES = ['red', 'blue', 'gold'];
+const DYES = ['red', 'blue', 'gold', 'mint', 'sky', 'butter'];
 const goalsOf = tier => S.list('goals').filter(g => (g.tier || 'other') === tier).sort(byOrder);
 const allGoals = () => TIERS.flatMap(goalsOf);
 const goalById = id => (id ? S.doc('goals', id) : null);

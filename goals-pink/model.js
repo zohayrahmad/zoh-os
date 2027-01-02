@@ -161,12 +161,15 @@
   /* a pasted list: one goal per line, skipping blank lines and headings that end in a colon */
   const parseList = text => String(text).split(/\r?\n/).filter(l => l.trim() && !/:\s*$/.test(l) && !/^["'\s]+$/.test(l)).map(parseLine).filter(Boolean);
 
+  /* a goal nobody has given words to goes by the telling words in its own name */
+  const DULL = new Set('the and for with from into that this your mine more most less better best get got getting have having make making made start starting become becoming build building achieve achieving finish complete goal goals new year years month monthly week weekly day days daily every time times own first next big good great can will all out our work working'.split(' '));
+  const ownWords = g => [...new Set(`${g.title || ''} ${g.short || ''}`.toLowerCase().split(/[^a-z']+/).filter(w => w.length > 2 && !DULL.has(w)))].flatMap(w => (w.endsWith('s') && w.length > 4 ? [w, w.slice(0, -1)] : [w, `${w}s`]));
   /* which goal a line belongs to, from the words each goal lists; the longest matching word wins */
   function linkGoal(text, goals) {
     const words = new Set(text.toLowerCase().replace(/\d+/g, ' ').split(/[^a-z£']+/).filter(Boolean));
     if (/£/.test(text)) words.add('£');
     let best = null, len = 0;
-    for (const g of goals) for (const w of String(g.words || '').toLowerCase().split(/[,\n]+/).map(x => x.trim()).filter(Boolean)) {
+    for (const g of goals) for (const w of String(g.words || ownWords(g).join(',')).toLowerCase().split(/[,\n]+/).map(x => x.trim()).filter(Boolean)) {
       if (words.has(w) && w.length > len) { best = g.id; len = w.length; }
     }
     return best;
@@ -186,5 +189,5 @@
   }
 
   globalThis.Model = { YEAR, MONTHS, ymd, toDate, addDays, between, monday, clampDay, monthRange, quarterRange, weekRange, yearRange, monthKeys, monthName, quarterOf, span, eachDay,
-    day, weekday, elapsed, round, mean, num, amount, entries, stateOf, streak, quarterState, washState, pace, trackerKey, parseLine, parseList, linkGoal, weekShare };
+    day, weekday, elapsed, round, mean, num, amount, entries, stateOf, streak, quarterState, washState, pace, trackerKey, parseLine, parseList, linkGoal, ownWords, weekShare };
 })();

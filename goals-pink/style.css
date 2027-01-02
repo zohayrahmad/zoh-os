@@ -10,7 +10,7 @@
 --spec1:light-dark(#fff,rgb(255 255 255/.78));--spec2:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.2));--spec3:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.09));
 --drop:light-dark(rgb(110 30 70/.19),rgb(0 0 0/.55));--lift:light-dark(rgb(255 255 255/.72),rgb(255 255 255/.13));
 --well:light-dark(rgb(120 30 76/.075),rgb(0 0 0/.3));--wella:light-dark(rgb(120 30 76/.2),rgb(0 0 0/.55));--wellb:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.1));
---red1:#ffa3c6;--red2:#ee3f86;--red3:#a3124f;--redt:#fff;--blue1:#cdb2ff;--blue2:#8f5bea;--blue3:#4e22a6;--bluet:#fff;--gold1:#ffe0d0;--gold2:#ffab8c;--gold3:#98402a;--goldt:#4f1d10;
+--red1:#ffa3c6;--red2:#ee3f86;--red3:#a3124f;--redt:#fff;--blue1:#cdb2ff;--blue2:#8f5bea;--blue3:#4e22a6;--bluet:#fff;--gold1:#ffe0d0;--gold2:#ffab8c;--gold3:#98402a;--goldt:#4f1d10;--mint1:#c5f2e2;--mint2:#6fd0b0;--mint3:#1f7a60;--mintt:#0d3a2d;--sky1:#c3e3ff;--sky2:#6fb4f2;--sky3:#22629f;--skyt:#0c2f50;--butter1:#fff0bd;--butter2:#f5cf6b;--butter3:#8f6a14;--buttert:#443105;
 --pearl1:light-dark(#b0909f,#fff);--pearl2:light-dark(#6b4759,#f0dbe5);--pearl3:light-dark(#331b28,#b393a3);--pearlt:light-dark(#fff,#24131c);
 --c1:var(--pearl1);--c2:var(--pearl2);--c3:var(--pearl3);--t:var(--pearlt);--ft:var(--pearlt);
 --dip:inset 0 1.5px 4px var(--wella),inset 0 0 0 1px var(--wellb);
@@ -239,3 +239,7 @@ a.vessel{transition:transform .45s var(--spring)}a.vessel:hover{transform:transl
 /* sync */
 .syncer ol{margin:0;padding:0 0 0 22px;display:grid;gap:10px}.syncer a,.link{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:560}.syncer form{display:grid;gap:14px}.syncer .who{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px;padding:0}.syncer .wrong{color:light-dark(#a81e0c,#ffb39f)}
 .veil .dialog::before{background:var(--flat);-webkit-backdrop-filter:none;backdrop-filter:none}.syncer form{width:100%}
+
+/* an empty vessel that adds a major goal */
+button.slot{width:100%;cursor:pointer;color:var(--mute);text-align:left;transition:transform .45s var(--spring),color .2s}button.slot:hover{transform:translateY(-4px);color:var(--ink)}button.slot:focus-visible{border-radius:var(--R);outline-offset:5px}.slot .chamber{display:grid;place-items:center}.slot .foot{background:var(--well);box-shadow:var(--dip);color:inherit}.addline{justify-content:center;margin:6px 0}.hello>.step{margin-top:18px}
+.hero:has(.vessels>:nth-child(4)){align-items:start}.vessels .foot .mini{text-align:center}@media (max-width:680px){.toast{width:max-content;max-width:calc(100vw - 32px)}}

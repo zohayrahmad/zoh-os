@@ -71,8 +71,8 @@ function QuarterShelf() {
 /* ---------- home ---------- */
 function Home() {
   const majors = goalsOf('major'), m = thisMonth(), w = M.monday(today()), set = setting(), rest = [['accessory', 'Accessory goals'], ['other', 'Other goals']];
-  return html`<section class="hero" aria-label="Major goals"><div class="hello"><h1>${set.motto || `Your ${M.YEAR} goals`}</h1>${set.vision && html`<p>${set.vision}</p>`}</div>
-      ${majors.length > 0 ? html`<div class="vessels">${majors.map(g => html`<${Vessel} key=${g.id} g=${g}/>`)}</div>` : html`<div class="sheet first"><h2>Name your first major goal</h2><p>Each one gets its own vessel to fill.</p><${AddGoal} tier="major"/><p>Already have your goals somewhere?</p><div class="step"><${Btn} onClick=${openSync}>Sync from another device</${Btn}><${Btn} onClick=${pickBackup}>Import a backup</${Btn}></div></div>`}</section>
+  return html`<section class="hero" aria-label="Major goals"><div class="hello"><h1>${set.motto || `Your ${M.YEAR} goals`}</h1>${set.vision && html`<p>${set.vision}</p>`}${majors.length > 2 && html`<div class="step"><${Btn} n="plus" onClick=${openMajor}>Add a major goal</${Btn}></div>`}</div>
+      ${majors.length > 0 ? html`<div class="vessels">${majors.map(g => html`<${Vessel} key=${g.id} g=${g}/>`)}${Array.from({ length: Math.max(0, 3 - majors.length) }, (_, i) => html`<${Slot} key=${`slot${i}`}/>`)}</div>` : html`<div class="sheet first"><h2>Name your first major goal</h2><p>Each one gets its own vessel to fill. You can add more after this one.</p><${AddGoal} tier="major"/><p>Already have your goals somewhere?</p><div class="step"><${Btn} onClick=${openSync}>Sync from another device</${Btn}><${Btn} onClick=${pickBackup}>Import a backup</${Btn}></div></div>`}</section>
     ${majors.length > 0 && html`<${QuarterShelf}/>`}
     <div class="split"><section class="sheet lead" aria-label=${M.monthName(m)}><${MonthHead} m=${m} link=${true}/><${MonthGoals} m=${m}/></section>
       <aside class="side"><${Week} w=${w}/><${Week} w=${M.addDays(w, 7)} pull=${!weekItems(M.addDays(w, 7)).length}/><${Now}/></aside><${Year}/></div>
@@ -84,11 +84,23 @@ function Now() {
   return html`<section class="sheet week nowlist" aria-label="Current actions"><div class="head"><h2>Current actions</h2><a class="btn" href="#actions">${open.length ? 'All goals' : 'Add actions'}</a></div>
     ${open.length ? html`<ul class="rows">${open.slice(0, 7).map(({ a, g }) => html`<li key=${a.id} class="row k-tick" style=${skin(g)}><${Check} on=${false} label=${`Tick off ${a.text}`} onClick=${() => toggleTick('actions', a)}/><a class="what" href=${`#goal-${g.id}`}><b>${a.text}</b><span class="sub"><${Tag} g=${g}/></span></a></li>`)}</ul>` : html`<p class="none">What are you doing right now for each goal? List it once and it shows up here.</p>`}</section>`;
 }
-const AddGoal = ({ tier }) => html`<${Composer} id=${`new-${tier}`} placeholder="Add a goal" onAdd=${lines => {
-  const used = goalsOf('major').map(g => g.dye), free = DYES.filter(d => !used.includes(d)), last = Math.max(0, ...S.list('goals').map(g => g.order || 0));
-  commit(lines.map((l, i) => put('goals', { title: l.text, tier, order: last + (i + 1) * 10, kind: tier === 'major' ? 'quarters' : l.kind, target: l.target ?? null, tracker: l.tracker ? `goal-${baseKey(l.text)}` : null, unit: l.unit || null, dye: tier === 'major' ? free[i] || null : null })), `Added ${lines.map(l => l.text).join(', ')}`);
-}}/>`;
-const baseKey = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50);
+/* an empty vessel, waiting for a major goal */
+const openMajor = () => { ui.menu = false; ui.sheet = 'major'; draw(); };
+const Slot = () => html`<button type="button" class="vessel slot" aria-label="Add a major goal" onClick=${openMajor}><span class="chamber"><${Icon} n="plus" s=${30}/></span><span class="foot"><b>Add a major goal</b><b class="mini" aria-hidden="true">Add</b></span><i class="shine"></i></button>`;
+function MajorSheet() {
+  const box = useRef(), shut = () => { ui.sheet = null; draw(); };
+  useEffect(() => { box.current?.querySelector('input')?.focus(); }, []);
+  const save = e => { e.preventDefault(); const [title, short, why] = ['title', 'short', 'why'].map(n => e.target.elements[n].value.trim()); if (!title) return e.target.elements.title.focus(); addGoals([{ text: title, short, why }], 'major'); shut(); };
+  return html`<div class="veil" onClick=${e => e.target === e.currentTarget && shut()} onKeyDown=${e => e.key === 'Escape' && shut()}><form class="sheet dialog" role="dialog" aria-modal="true" aria-label="Add a major goal" ref=${box} onSubmit=${save}><h2>Add a major goal</h2>
+    <label>Goal<input id="major-title" name="title" autocomplete="off"/></label><label>Short name, if the goal is long<input id="major-short" name="short" autocomplete="off"/></label><label>In your words<textarea id="major-why" name="why" rows="2"></textarea></label>
+    <div class="step"><button type="submit" class="btn solid">Add goal</button><${Btn} onClick=${shut}>Cancel</${Btn}></div></form></div>`;
+}
+function addGoals(lines, tier) {
+  const major = tier === 'major', used = goalsOf('major').map(g => g.dye), free = DYES.filter(d => !used.includes(d)), last = Math.max(0, ...S.list('goals').map(g => g.order || 0));
+  commit(lines.map((l, i) => put('goals', { title: l.text, short: l.short || null, why: l.why || null, tier, order: last + (i + 1) * 10, dye: major ? free[i] || null : null,
+    ...(major ? { kind: 'quarters' } : { kind: l.kind, tracker: l.tracker || null, target: l.target ?? null, change: l.change ?? null, base: l.base ?? null, unit: l.unit || null }) })), `Added ${lines.map(l => l.text).join(', ')}`);
+}
+const AddGoal = ({ tier }) => html`<${Composer} id=${`new-${tier}`} placeholder="Add a goal" onAdd=${lines => addGoals(lines, tier)}/>`;
 
 /* an accessory or other goal: the same row, measured over the whole year */
 function GoalRow({ g }) {
@@ -96,6 +108,7 @@ function GoalRow({ g }) {
   const typed = s.kind === 'level' || (s.kind === 'count' && it.unit);
   const next = actionsOf(g).find(a => !a.done);
   const control = s.kind === 'tick' || s.kind === 'steps' ? html`<${Check} on=${s.done} label=${s.done ? `${g.title}: not achieved after all` : `Mark ${g.title} as achieved`} onClick=${() => toggleTick('goals', g)}/>`
+    : s.kind === 'daily' ? html`<${Check} on=${s.days.has(inYear())} label=${`${g.title}, today`} onClick=${() => toggleDay(it, inYear())}/>`
     : html`<${Plus} on=${logging} label=${typed ? `Log ${it.ask || g.title}` : `Add one: ${g.title}`} onClick=${() => { if (typed) { ui.logKey = logging ? null : key; draw(); } else logOne('goals', it); }}/>`;
   return html`<li class=${`row k-${s.kind}${s.done ? ' done' : ''}`} style=${skin(g)}>${control}
     <a class="what" href=${`#goal-${g.id}`}><b>${g.title}</b><span class="sub"><span>${next ? `Now: ${next.text}` : s.kind === 'steps' ? '' : g.why || ''}</span></span></a>
@@ -189,7 +202,7 @@ function Quarters() {
           <div class="strip one"><i style=${`--p:${st.pct}`}></i></div>
           ${items.length > 0 && html`<${Rows} col="quarter_targets" items=${items} bare=${true}/>`}
           <${Composer} id=${`q-${g.id}-${q}`} label=${`Add a Q${q} target for ${shortName(g)}`} placeholder="Add a target" onAdd=${lines => addLines('quarter_targets', lines, { q, goal: g.id }, 'target')}/></div>`; })}</div></section>`)}
-    ${!majors.length && html`<p class="none">Add a major goal on Home first.</p>`}`;
+    ${majors.length ? html`<div class="step addline"><${Btn} n="plus" onClick=${openMajor}>Add a major goal</${Btn}></div>` : html`<section class="sheet first"><p>Quarterly targets belong to your major goals. Add one to start.</p><div class="step"><${Btn} n="plus" onClick=${openMajor}>Add a major goal</${Btn}></div></section>`}`;
 }
 
 /* ---------- current actions ---------- */
@@ -213,6 +226,7 @@ function InMotion({ g }) {
 const ActionCard = ({ g, big }) => html`<section class=${`sheet card${big ? ' big' : ''}`} style=${skin(g)} aria-label=${g.title}><a class="cardhead" href=${`#goal-${g.id}`}><b>${g.title}</b><${Icon} n="right" s=${18}/></a><${ActionList} g=${g}/><${InMotion} g=${g}/></section>`;
 function Actions() {
   return html`<div class="title"><h1>Current actions</h1><p>What you're doing right now for every goal.</p></div>
+    ${!allGoals().length && html`<section class="sheet first"><p>Actions belong to your goals. Add one to start.</p><div class="step"><${Btn} n="plus" onClick=${openMajor}>Add a major goal</${Btn}></div></section>`}
     <div class="cards three">${goalsOf('major').map(g => html`<${ActionCard} key=${g.id} g=${g} big=${true}/>`)}</div>
     ${[['accessory', 'Accessory goals'], ['other', 'Other goals']].map(([t, title]) => goalsOf(t).length > 0 && html`<div key=${t}><h2 class="gap">${title}</h2><div class="cards">${goalsOf(t).map(g => html`<${ActionCard} key=${g.id} g=${g}/>`)}</div></div>`)}`;
 }
@@ -260,15 +274,20 @@ function Steps({ g }) {
     <${Composer} id=${`step-${g.id}`} placeholder="Add a step" onAdd=${lines => commit([patch('goals', g.id, { steps: Object.fromEntries(lines.map((l, i) => [newId(), { text: l.text, order: Date.now() + i }])) })])}/></section>`;
 }
 function GoalForm({ g }) {
-  const set = d => commit([patch('goals', g.id, d)]), id = `g-${g.id}`, kinds = [['tick', 'Tick once'], ['steps', 'Steps'], ['count', 'Countdown'], ['level', 'Measure']];
+  const set = d => commit([patch('goals', g.id, d)]), id = `g-${g.id}`, kinds = [['tick', 'Tick once'], ['steps', 'Steps'], ['count', 'Countdown'], ['daily', 'Every day'], ['level', 'Measure']], it = { ...g, text: g.title };
+  const peers = goalsOf(g.tier || 'other'), at = peers.findIndex(x => x.id === g.id), swap = to => { const list = [...peers]; list.splice(at + to, 0, list.splice(at, 1)[0]); commit(list.map((x, i) => patch('goals', x.id, { order: peers.map(p => p.order || 0).sort((a, b) => a - b)[i] + i / 1000 }))); };
+  const num = g.num || null, setNum = d => { const n = { ...(goalById(g.id)?.num || { label: '', target: null, unit: null, start: 0, dir: 'up', tracker: `l-num-${g.id}` }), ...d }; commit([patch('goals', g.id, { num: n })]); };
   return html`<div class="edit plain"><label class="wide">Goal<input id=${`${id}-t`} defaultValue=${g.title} onChange=${e => e.target.value.trim() && set({ title: e.target.value.trim() })}/></label>
     <label class="wide">In your words<textarea id=${`${id}-w`} rows="2" defaultValue=${g.why || ''} onChange=${e => set({ why: e.target.value.trim() || null })}></textarea></label>
     <label>Short name<input id=${`${id}-s`} defaultValue=${g.short || ''} placeholder=${g.title} onChange=${e => set({ short: e.target.value.trim() || null })}/></label>
     <label>Group<select id=${`${id}-g`} value=${g.tier || 'other'} onChange=${e => { const t = e.target.value, used = goalsOf('major').map(x => x.dye); set({ tier: t, kind: t === 'major' ? 'quarters' : g.kind === 'quarters' ? 'tick' : g.kind, dye: t === 'major' ? DYES.find(d => !used.includes(d)) || null : null }); }}><option value="major">Major</option><option value="accessory">Accessory</option><option value="other">Other</option></select></label>
-    ${g.tier !== 'major' && html`<div class="wide"><span class="lab">How to track it</span><div class="seg" role="group" aria-label="How to track it">${kinds.map(([k, n]) => html`<button type="button" key=${k} aria-pressed=${g.kind === k} onClick=${() => g.kind !== k && set({ kind: k, tracker: k === 'count' || k === 'level' ? g.tracker || `goal-${g.id}` : g.tracker || null })}>${n}</button>`)}</div></div>
-      <${KindFields} key=${g.kind} col="goals" it=${{ ...g, text: g.title }} set=${set}/>`}
-    <label class="wide">Words that link here<input id=${`${id}-k`} defaultValue=${g.words || ''} placeholder="gym, protein, weight" onChange=${e => set({ words: e.target.value.trim() || null })}/><small>New monthly, weekly and pasted goals that use one of these words are linked to this goal for you.</small></label>
-    <div class="wide acts"><${Btn} n="bin" onClick=${() => { commit([drop('goals', g.id)], `Deleted "${g.title}"`); location.hash = 'home'; }}>Delete goal</${Btn}><span class="grow"></span><${Btn} kind="solid" onClick=${() => { ui.sheet = null; draw(); }}>Close</${Btn}></div></div>`;
+    ${g.tier !== 'major' && html`<div class="wide"><span class="lab">How to track it</span><div class="seg" role="group" aria-label="How to track it">${kinds.map(([k, n]) => html`<button type="button" key=${k} aria-pressed=${g.kind === k} onClick=${() => g.kind !== k && set({ kind: k, tracker: M.trackerKey(k, g.title), done: false, doneOn: null })}>${n}</button>`)}</div></div>
+      <${KindFields} key=${g.kind} col="goals" it=${it} set=${set}/>${['count', 'daily', 'level'].includes(g.kind) && html`<${LogList} key=${`log-${g.kind}`} col="goals" it=${it} s=${stateFor('goals', it)}/>`}`}
+    ${g.tier === 'major' && html`<label>A number to track, if it has one<input id=${`${id}-nl`} defaultValue=${num?.label || ''} placeholder="Such as monthly income" onChange=${e => (e.target.value.trim() ? setNum({ label: e.target.value.trim(), ask: e.target.value.trim() }) : num && set({ num: null }))}/></label>
+      ${num && html`<label>Its target<input id=${`${id}-nt`} type="number" step="any" inputmode="decimal" defaultValue=${num.target ?? ''} onChange=${e => setNum({ target: M.num(e.target.value), dir: M.num(e.target.value) !== null && M.num(e.target.value) < (M.num(num.start) ?? 0) ? 'down' : 'up' })}/></label><label>Starting from<input id=${`${id}-ns`} type="number" step="any" inputmode="decimal" defaultValue=${num.start ?? ''} onChange=${e => setNum({ start: M.num(e.target.value), dir: M.num(num.target) !== null && M.num(num.target) < (M.num(e.target.value) ?? 0) ? 'down' : 'up' })}/></label><label>Unit<input id=${`${id}-nu`} defaultValue=${num.unit || ''} placeholder="Such as £ or kg" onChange=${e => setNum({ unit: e.target.value.trim() || null })}/></label>
+        <${LogList} key="numlog" col="goals" it=${{ ...num, kind: 'level', id: `${g.id}-num`, text: num.label }} s=${stateFor('goals', { ...num, kind: 'level' })}/>`}`}
+    <label class="wide">Words that link here<input id=${`${id}-k`} defaultValue=${g.words || ''} placeholder=${M.ownWords(g).filter((w, i, a) => !a.includes(w.slice(0, -1))).join(', ') || 'gym, protein, weight'} onChange=${e => set({ words: e.target.value.trim() || null })}/><small>New monthly, weekly and pasted goals that use one of these words are linked to this goal for you.</small></label>
+    <div class="wide acts"><${Btn} n="bin" onClick=${() => { commit([drop('goals', g.id)], `Deleted "${g.title}"`); location.hash = 'home'; }}>Delete goal</${Btn}>${at > 0 && html`<${Btn} n="up" label="Move earlier" onClick=${() => swap(-1)}/>`}${at < peers.length - 1 && html`<${Btn} n="down" label="Move later" onClick=${() => swap(1)}/>`}<span class="grow"></span><${Btn} kind="solid" onClick=${() => { ui.sheet = null; draw(); }}>Close</${Btn}></div></div>`;
 }
 function GoalPage({ g }) {
   const major = g.tier === 'major', q = thisQuarter(), m = thisMonth(), months = monthItems(m).filter(i => i.goal === g.id), editing = ui.sheet === `edit-${g.id}`;
@@ -409,7 +428,8 @@ function Bar() {
 }
 /* the light in the room comes through the vessels: the fuller they are, the more colour there is */
 function lightRoom() {
-  goalsOf('major').slice(0, 3).forEach((g, i) => document.documentElement.style.setProperty(`--e${i + 1}`, (0.3 + 0.7 * Math.min(1, fillOf(g).level * 1.25)).toFixed(3)));
+  const majors = goalsOf('major');
+  [0, 1, 2].forEach(i => document.documentElement.style.setProperty(`--e${i + 1}`, (majors[i] ? 0.3 + 0.7 * Math.min(1, fillOf(majors[i]).level * 1.25) : 0.3).toFixed(3)));
 }
 function App() {
   const st = S.status(), r = ui.route, g = r.startsWith('goal-') ? goalById(r.slice(5)) : null;
@@ -423,7 +443,7 @@ function App() {
     <main key=${r} class=${`v-${r.split('-')[0]}`}>${!S.loaded() && st !== 'none' ? html`<section class="hero wait" aria-busy="true"><div class="hello"><h1>Loading your goals</h1></div><div class="vessels">${[0, 1, 2].map(i => html`<div key=${i} class="vessel"><span class="chamber"></span><span class="foot"></span><i class="shine"></i></div>`)}</div></section>`
       : g ? html`<${GoalPage} g=${g}/>` : View ? html`<${View}/>` : html`<${Home}/>`}</main>
     ${ui.toast && html`<div class="toast" role="status"><span>${ui.toast.text}</span>${ui.toast.undo && html`<button type="button" onClick=${() => { ui.toast.undo(); ui.toast = null; draw(); }}>Undo</button>`}</div>`}
-    ${(ui.sheet === 'how' || ui.sheet === 'words') && html`<${Sheet}/>`}${ui.sheet === 'sync' && html`<${SyncSheet}/>`}`;
+    ${(ui.sheet === 'how' || ui.sheet === 'words') && html`<${Sheet}/>`}${ui.sheet === 'sync' && html`<${SyncSheet}/>`}${ui.sheet === 'major' && html`<${MajorSheet}/>`}`;
 }
 
 /* ---------- start ---------- */
