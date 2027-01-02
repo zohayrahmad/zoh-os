@@ -10,7 +10,7 @@
 --spec1:light-dark(#fff,rgb(255 255 255/.78));--spec2:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.2));--spec3:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.09));
 --drop:light-dark(rgb(26 38 50/.17),rgb(0 0 0/.55));--lift:light-dark(rgb(255 255 255/.72),rgb(255 255 255/.13));
 --well:light-dark(rgb(22 34 46/.075),rgb(0 0 0/.3));--wella:light-dark(rgb(22 34 46/.2),rgb(0 0 0/.55));--wellb:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.1));
---red1:#ff9a70;--red2:#f94a27;--red3:#a81e0c;--redt:#fff;--blue1:#74abff;--blue2:#2460ff;--blue3:#0b2da8;--bluet:#fff;--gold1:#ffdc85;--gold2:#ef9d12;--gold3:#935300;--goldt:#432600;
+--red1:#ff9a70;--red2:#f94a27;--red3:#a81e0c;--redt:#fff;--blue1:#74abff;--blue2:#2460ff;--blue3:#0b2da8;--bluet:#fff;--gold1:#ffdc85;--gold2:#ef9d12;--gold3:#935300;--goldt:#432600;--mint1:#9be8b4;--mint2:#27b56a;--mint3:#0c6138;--mintt:#fff;--sky1:#cbaaff;--sky2:#8a4fe8;--sky3:#47209c;--skyt:#fff;--butter1:#ffb0d0;--butter2:#ec4f93;--butter3:#98184f;--buttert:#fff;
 --pearl1:light-dark(#8d9aa7,#fff);--pearl2:light-dark(#46525e,#d3dce4);--pearl3:light-dark(#1c252d,#8d99a5);--pearlt:light-dark(#fff,#11171c);
 --c1:var(--pearl1);--c2:var(--pearl2);--c3:var(--pearl3);--t:var(--pearlt);--ft:var(--pearlt);
 --dip:inset 0 1.5px 4px var(--wella),inset 0 0 0 1px var(--wellb);
@@ -239,3 +239,6 @@ a.vessel{transition:transform .45s var(--spring)}a.vessel:hover{transform:transl
 /* sync */
 .syncer ol{margin:0;padding:0 0 0 22px;display:grid;gap:10px}.syncer a,.link{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:560}.syncer form{display:grid;gap:14px}.syncer .who{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px;padding:0}.syncer .wrong{color:light-dark(#a81e0c,#ffb39f)}
 .veil .dialog::before{background:var(--flat);-webkit-backdrop-filter:none;backdrop-filter:none}.syncer form{width:100%}
+/* an empty vessel that adds a major goal */
+button.slot{width:100%;cursor:pointer;color:var(--mute);text-align:left;transition:transform .45s var(--spring),color .2s}button.slot:hover{transform:translateY(-4px);color:var(--ink)}button.slot:focus-visible{border-radius:var(--R);outline-offset:5px}.slot .chamber{display:grid;place-items:center}.slot .foot{background:var(--well);box-shadow:var(--dip);color:inherit}.addline{justify-content:center;margin:6px 0}.hello>.step{margin-top:18px}
+.hero:has(.vessels>:nth-child(4)){align-items:start}.vessels .foot .mini{text-align:center}@media (max-width:680px){.toast{width:max-content;max-width:calc(100vw - 32px)}}
